@@ -103,6 +103,7 @@ in
   services.raidho = {
     enable = true;
     hostname = "${host},${tsHost}";
+    timezone = "America/New_York";
     environmentFile = vars."raidho.env".path;
   };
 
