@@ -8,6 +8,7 @@
   imports = with self.modules.nixos; [
     self.users.alex.nixosModule
     self.users.brittonr.nixosModule
+    self.users.turbio.nixosModule
     self.users.dima.nixosModule
     self.users.fmzakari.nixosModule
     self.users.jared.nixosModule
