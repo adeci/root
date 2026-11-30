@@ -11,14 +11,12 @@
       icons = "Papirus-Dark";
       cursor = "phinger-cursors-dark";
       cursorSize = 24;
-
-      easyeffectsPresets = pkgs.runCommand "easyeffects-presets" { } ''
-        mkdir -p $out/share/easyeffects/input
-        cp ${./presets}/*.json $out/share/easyeffects/input/
-      '';
     in
     {
-      imports = [ self.modules.nixos.wrappers ];
+      imports = [
+        self.modules.nixos.wrappers
+        ./audio.nix
+      ];
 
       wrappers.kitty.enable = true;
 
@@ -28,54 +26,12 @@
         pkgs.jq
         pkgs.xdg-utils
 
-        pkgs.pavucontrol
-        pkgs.pulseaudio
-        pkgs.easyeffects
-        easyeffectsPresets
-
         pkgs.nmgui
 
         pkgs.adw-gtk3
         pkgs.papirus-icon-theme
         pkgs.phinger-cursors
       ];
-
-      security.rtkit.enable = true;
-      services.pipewire = {
-        enable = true;
-        alsa.enable = true;
-        pulse.enable = true;
-
-        wireplumber.extraConfig."50-shure-mv7+" = {
-          "monitor.alsa.rules" = [
-            {
-              matches = [
-                { "node.name" = "~alsa_input.*Shure.*MV7.*"; }
-              ];
-              actions.update-props = {
-                "node.volume" = 1.0;
-              };
-            }
-          ];
-        };
-      };
-
-      environment.pathsToLink = [ "/share/easyeffects" ];
-      systemd.user.services.easyeffects = {
-        description = "EasyEffects audio processing";
-        partOf = [ "graphical-session.target" ];
-        after = [
-          "graphical-session.target"
-          "pipewire.service"
-        ];
-        requisite = [ "graphical-session.target" ];
-        serviceConfig = {
-          ExecStart = "${pkgs.easyeffects}/bin/easyeffects --gapplication-service";
-          Restart = "on-failure";
-          RestartSec = 3;
-        };
-        wantedBy = [ "graphical-session.target" ];
-      };
 
       fonts.packages = [
         # kitty and Emacs name this font in their configs.
@@ -164,8 +120,10 @@
       system.defaults = {
         dock = {
           autohide = true;
-          # Effectively no Dock: nothing pinned, ~15 minute delay.
-          autohide-delay = 1000.0;
+
+          # # Effectively no Dock: nothing pinned, ~15 minute delay.
+          # autohide-delay = 1000.0;
+
           persistent-apps = [ ];
           persistent-others = [ ];
           # Tiling WMs park hidden windows in a bottom corner; the Dock covers the sliver.
