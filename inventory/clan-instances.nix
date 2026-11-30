@@ -138,6 +138,7 @@
         admins = [
           "github:adeci"
           "github:fzakaria"
+          "github:brittonr"
         ];
         prApproval = {
           enable = true;
@@ -154,6 +155,7 @@
             "adeci"
             "ddeci"
             "fzakaria"
+            "brittonr"
           ];
         };
         # signs and notarizes macos software with rcodesign, doesnt have to be on macos.
