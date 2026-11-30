@@ -712,11 +712,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796000293,
-        "narHash": "sha256-MB2xIbEU+E4lSjfQu5eqRR9YQKVPc+sr/crB8BSRNc8=",
+        "lastModified": 1796011268,
+        "narHash": "sha256-mFDMCLd05sv5vqYIvpRYaKbrefbrVkEzIotTgA82SpM=",
         "ref": "refs/heads/main",
-        "rev": "c6cf5743ff8a081df683cfc9d2a6e39fef99b3b4",
-        "revCount": 40,
+        "rev": "c07d7617eaf316d6781ec28bec2c0af1aaa8cb11",
+        "revCount": 42,
         "type": "git",
         "url": "ssh://git@github.com/adeci/raidho"
       },
