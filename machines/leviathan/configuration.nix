@@ -75,6 +75,8 @@
   };
 
   nix.settings.max-jobs = 16;
+  # 32-bit x86 runs natively; aarch64 goes to daedalus instead of qemu.
+  nix.settings.extra-platforms = [ "i686-linux" ];
 
   # farid's cursed stuff:
 
