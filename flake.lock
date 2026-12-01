@@ -435,11 +435,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796228076,
-        "narHash": "sha256-VmjLkxjpC5WDZUTiiKrlcMi6GQfKtS0uhcdm311QVrY=",
+        "lastModified": 1796383335,
+        "narHash": "sha256-BKUyURWq3cfBdaL4L/A/iYy6rEbAyzCabeNND4WYFEQ=",
         "owner": "numtide",
         "repo": "llm-agents.nix",
-        "rev": "d029fc76ac85d2ac50c66975edbc2bda5a76f36c",
+        "rev": "b4395da61243d9e08fbcbca904c1907e5f12142d",
         "type": "github"
       },
       "original": {
@@ -762,11 +762,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796108393,
-        "narHash": "sha256-IssCgrUzWvkVU2NDupy5ZwOIVe1lVdH3bjLhlolqBIY=",
+        "lastModified": 1796425557,
+        "narHash": "sha256-rGOUArRtd+bX0uPZLuhap2TeQ5VnFO6yJceLAREy2gI=",
         "ref": "refs/heads/main",
-        "rev": "64e2c425f028eb4d049c435b477b883ec45dee38",
-        "revCount": 43,
+        "rev": "30df9a6d884ea83cbc64afb6a77b44fa3463d607",
+        "revCount": 49,
         "type": "git",
         "url": "ssh://git@github.com/adeci/raidho"
       },

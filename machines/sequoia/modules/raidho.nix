@@ -104,6 +104,7 @@ in
     enable = true;
     hostname = "${host},${tsHost}";
     timezone = "America/New_York";
+    captureMaxGB = 32;
     environmentFile = vars."raidho.env".path;
   };
 
