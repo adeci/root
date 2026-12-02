@@ -60,6 +60,7 @@ vim.lsp.enable({
 	"vtsls",
 	"clangd",
 	"ruby_lsp",
+	"hls",
 	"qmlls",
 })
 

@@ -14,6 +14,7 @@ let
     parsers.rust
     parsers.go
     parsers.gomod
+    parsers.haskell
     parsers.bash
     parsers.lua
     parsers.toml
