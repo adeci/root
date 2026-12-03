@@ -118,5 +118,12 @@ in
       host = "raidho.decio.us";
       url = "https://sequoia.cymric-daggertooth.ts.net:8443";
     };
+
+    # To the MagicDNS name, not an address: users leviathan is shared with
+    # see it under a different tailnet address.
+    smb = {
+      host = "smb.adeci.dev";
+      url = "https://leviathan.cymric-daggertooth.ts.net:8443";
+    };
   };
 }

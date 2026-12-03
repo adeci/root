@@ -49,10 +49,9 @@
     harmonia.inputs.nixpkgs.follows = "nixpkgs";
     harmonia.inputs.nix-darwin.follows = "nix-darwin";
 
-    # Not following nixpkgs: upstream only tests and caches against its own pin.
+    # Not following nixpkgs, upstream only tests and caches against its own pin
     llm-agents.url = "github:numtide/llm-agents.nix";
     llm-agents.inputs.flake-parts.follows = "flake-parts";
-    llm-agents.inputs.treefmt-nix.follows = "treefmt-nix";
     llm-agents.inputs.systems.follows = "systems";
 
     wrapper-modules.url = "github:BirdeeHub/nix-wrapper-modules";
@@ -87,6 +86,8 @@
 
     raidho.url = "git+ssh://git@github.com/adeci/raidho";
     raidho.inputs.nixpkgs.follows = "nixpkgs";
+
+    korokoro.url = "git+ssh://git@github.com/adeci/korokoro";
 
     underclass.url = "github:brittonr/underclass";
     underclass.inputs.nixpkgs.follows = "nixpkgs";

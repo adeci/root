@@ -22,6 +22,7 @@
     auto-pressure-gc
 
     ./modules/microvms
+    ./modules/korokoro.nix
     ./modules/palworld
     ./modules/v100-compute.nix
   ];
