@@ -385,7 +385,7 @@ in
       "nvidia-container-toolkit-cdi-generator.service"
     ];
 
-    # Each pinned to the CPUs nearest its GPU. Those nodes have no memory, so it comes from the nearest one that has.
+    # Each pinned to CPUs and memory on its GPU's socket (NPS1: node 0 is CPU 1, node 1 is CPU 2).
     vms = {
       scylla = {
         cid = 10;
@@ -394,7 +394,7 @@ in
         memoryMiB = 24 * 1024;
         gpu = "0000:e2:00.0";
         cpus = "64-79 192-207";
-        memoryNode = 5;
+        memoryNode = 1;
         volumes.home = {
           mountPoint = "/home";
           sizeMiB = 256 * 1024;
@@ -409,7 +409,7 @@ in
         memoryMiB = 24 * 1024;
         gpu = "0000:21:00.0";
         cpus = "32-47 160-175";
-        memoryNode = 1;
+        memoryNode = 0;
         volumes.home = {
           mountPoint = "/home";
           sizeMiB = 256 * 1024;
