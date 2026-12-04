@@ -386,11 +386,11 @@
         "treefmt-nix": "treefmt-nix"
       },
       "locked": {
-        "lastModified": 1796311363,
-        "narHash": "sha256-uvkK7eaTuFMZgeqTvWOp8pbxOVYmQNB4doHXRIZQhbI=",
+        "lastModified": 1796419175,
+        "narHash": "sha256-T8iU0ugKAYRT5LgVuCxa/82U+scr+SCo0JAuxthy+jE=",
         "ref": "refs/heads/main",
-        "rev": "71f0ba6f38863218af30026c6f4dba7a4c316024",
-        "revCount": 179,
+        "rev": "4a4f1f7789de1516cbf7ff19c587515078dff66e",
+        "revCount": 194,
         "type": "git",
         "url": "ssh://git@github.com/adeci/korokoro"
       },
