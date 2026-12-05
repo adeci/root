@@ -160,7 +160,7 @@ in
         "udp:53"
       ];
     }
-    # paperless and leviathan's iDRAC,
+    # paperless and raidho (both on sequoia's LAN address) and leviathan's iDRAC,
     {
       src = [ "autogroup:member" ];
       dst = [

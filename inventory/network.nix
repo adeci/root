@@ -40,7 +40,7 @@
       };
       raidho = {
         host = "raidho.decio.us";
-        tailnet = "sequoia";
+        lan = "sequoia";
       };
       underclass = {
         host = "underclass.decio.us";

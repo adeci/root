@@ -6,7 +6,7 @@
   ...
 }:
 let
-  inherit (self.inventory) tailnet;
+  inherit (self.inventory) lan tailnet;
   inherit (self.inventory.lan.dns.raidho) host;
   tsHost = "sequoia.${tailnet.domain}";
   sharedPort = 8443;
@@ -145,6 +145,7 @@ in
       forceSSL = true;
       extraConfig = ''
         allow 127.0.0.1;
+        allow ${lan.vlans.trusted.cidr};
         allow ${tailnet.cidr};
         deny all;
       '';
