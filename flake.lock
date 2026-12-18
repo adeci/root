@@ -733,6 +733,26 @@
         "type": "github"
       }
     },
+    "potluck": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797462287,
+        "narHash": "sha256-m8whyxeQGeZ9BJDMjCnJepFFKnqDazKupureNFJ+BEU=",
+        "owner": "fzakaria",
+        "repo": "potluck",
+        "rev": "cb6d131d93411a372ef3b4810a23f5898378c954",
+        "type": "github"
+      },
+      "original": {
+        "owner": "fzakaria",
+        "repo": "potluck",
+        "type": "github"
+      }
+    },
     "pre-commit": {
       "inputs": {
         "flake-compat": "flake-compat",
@@ -796,6 +816,7 @@
         "nixos-hardware": "nixos-hardware",
         "nixpkgs": "nixpkgs_4",
         "pelican": "pelican",
+        "potluck": "potluck",
         "raidho": "raidho",
         "sdwire-cli": "sdwire-cli",
         "sops-nix": "sops-nix",

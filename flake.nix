@@ -49,6 +49,9 @@
     harmonia.inputs.nixpkgs.follows = "nixpkgs";
     harmonia.inputs.nix-darwin.follows = "nix-darwin";
 
+    potluck.url = "github:fzakaria/potluck";
+    potluck.inputs.nixpkgs.follows = "nixpkgs";
+
     # Not following nixpkgs, upstream only tests and caches against its own pin
     llm-agents.url = "github:numtide/llm-agents.nix";
     llm-agents.inputs.flake-parts.follows = "flake-parts";

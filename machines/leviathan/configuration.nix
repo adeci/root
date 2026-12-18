@@ -1,4 +1,5 @@
 {
+  inputs,
   lib,
   pkgs,
   self,
@@ -21,6 +22,7 @@
     cloudflared
     auto-pressure-gc
 
+    inputs.potluck.nixosModules.default
     ./modules/microvms
     ./modules/korokoro.nix
     ./modules/palworld
@@ -78,6 +80,12 @@
   nix.settings.max-jobs = 16;
   # 32-bit x86 runs natively; aarch64 goes to daedalus instead of qemu.
   nix.settings.extra-platforms = [ "i686-linux" ];
+
+  # No limits: the whole machine is lent.
+  services.potluck = {
+    enable = true;
+    lend.enable = true;
+  };
 
   # farid's cursed stuff:
 
