@@ -148,9 +148,9 @@ let
     )
   );
 
-  dnsNamesPointOneWay = lib.mapAttrsToList (name: record: {
-    assertion = (record.lan == null) != (record.tailnet == null);
-    message = "lan.dns.${name}: needs exactly one of lan and tailnet";
+  dnsNamesPointSomewhere = lib.mapAttrsToList (name: record: {
+    assertion = record.lan != null || record.tailnet != null;
+    message = "lan.dns.${name}: needs lan, tailnet or both";
   }) config.lan.dns;
 
   uniqueDnsNames = usedOnce "name" (
@@ -247,7 +247,7 @@ in
     uniqueMacs
     uniqueClientIds
     uniqueTailnetAddresses
-    dnsNamesPointOneWay
+    dnsNamesPointSomewhere
     uniqueDnsNames
     tailnetRecordsResolve
     appliancePortsExist

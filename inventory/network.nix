@@ -38,9 +38,11 @@
         host = "mandate.decio.us";
         tailnet = "lachesis";
       };
+      # The LAN (guests too) reaches it on sequoia's LAN address, the tailnet on its tailnet one.
       raidho = {
         host = "raidho.decio.us";
         lan = "sequoia";
+        tailnet = "sequoia";
       };
       underclass = {
         host = "underclass.decio.us";

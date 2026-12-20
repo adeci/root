@@ -137,18 +137,18 @@ in
               lan = mkOption {
                 type = types.nullOr hostName;
                 default = null;
-                description = "A LAN host, whose reserved address the name resolves to.";
+                description = "A LAN host, whose reserved address the name resolves to. With tailnet also set, only for queries from the LAN.";
               };
               tailnet = mkOption {
                 type = types.nullOr machineName;
                 default = null;
-                description = "A machine, whose tailnet address the name resolves to.";
+                description = "A machine, whose tailnet address the name resolves to. With lan also set, only for queries from the tailnet (Tailscale split DNS).";
               };
             };
           }
         );
         default = { };
-        description = "Names the router serves to the LAN and, via Tailscale split DNS, the tailnet, keyed by the service that reads them. Each points at a LAN host (lan) or a machine's tailnet address (tailnet).";
+        description = "Names the router serves to the LAN and, via Tailscale split DNS, the tailnet, keyed by the service that reads them. Each points at a LAN host (lan), a machine's tailnet address (tailnet), or both: LAN queries then get the LAN address and tailnet queries the tailnet one.";
       };
 
       hosts = mkOption {

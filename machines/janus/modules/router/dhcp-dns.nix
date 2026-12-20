@@ -15,6 +15,10 @@ let
       if record.lan != null then hosts.${record.lan}.ip else machines.${record.tailnet}.tailnet
     )
   ) lan.dns;
+  # A name with both answers gives queries from the tailnet (split DNS) its tailnet address.
+  tailnetAddresses = lib.mapAttrs' (
+    _: record: lib.nameValuePair record.host machines.${record.tailnet}.tailnet
+  ) (lib.filterAttrs (_: record: record.lan != null && record.tailnet != null) lan.dns);
   publishedHosts = lib.filterAttrs (_: host: host.publishDns) hosts;
   gatewayInterfaces = lib.mapAttrsToList (_: vlan: vlan.interface) vlans;
   waitArguments = map (interface: "--interface=${interface}:routable") gatewayInterfaces ++ [
@@ -108,6 +112,7 @@ in
           "${self.inventory.tailnet.cidr} allow"
         ]
         ++ map (vlan: "${vlan.cidr} allow") (lib.attrValues vlans);
+        access-control-view = [ "${self.inventory.tailnet.cidr} tailnet" ];
 
         local-zone = [
           ''"${lan.domain}." static''
@@ -128,6 +133,16 @@ in
         msg-cache-size = "16m";
         rrset-cache-size = "32m";
       };
+
+      view = [
+        {
+          name = "tailnet";
+          # Everything the view does not name falls through to the global answers.
+          view-first = true;
+          local-zone = lib.mapAttrsToList (name: _: ''"${name}." transparent'') tailnetAddresses;
+          local-data = lib.mapAttrsToList (name: ip: ''"${name}. A ${ip}"'') tailnetAddresses;
+        }
+      ];
 
       # resolved is off, so forward tailnet names to MagicDNS.
       forward-zone = [
