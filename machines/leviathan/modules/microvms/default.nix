@@ -383,6 +383,7 @@ in
       "dcgm-hostengine.service"
       "dcgm-exporter.service"
       "nvidia-container-toolkit-cdi-generator.service"
+      "llama-cpp.service"
     ];
 
     # Each pinned to CPUs and memory on its GPU's socket (NPS1: node 0 is CPU 1, node 1 is CPU 2).

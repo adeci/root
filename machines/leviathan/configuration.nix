@@ -23,6 +23,7 @@
     auto-pressure-gc
 
     inputs.potluck.nixosModules.default
+    ./modules/llama-cpp.nix
     ./modules/microvms
     ./modules/korokoro.nix
     ./modules/palworld

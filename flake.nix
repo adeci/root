@@ -57,6 +57,10 @@
     llm-agents.inputs.flake-parts.follows = "flake-parts";
     llm-agents.inputs.systems.follows = "systems";
 
+    # Source only: leviathan builds it with upstream's own package, ahead of nixpkgs' release.
+    llama-cpp.url = "github:ggml-org/llama.cpp";
+    llama-cpp.flake = false;
+
     wrapper-modules.url = "github:BirdeeHub/nix-wrapper-modules";
     wrapper-modules.inputs.nixpkgs.follows = "nixpkgs";
 

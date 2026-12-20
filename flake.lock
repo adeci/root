@@ -423,6 +423,22 @@
         "type": "github"
       }
     },
+    "llama-cpp": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795309899,
+        "narHash": "sha256-JfdtHS5rUpNA6+cGsUbjsLRrH/Obs8Pq3Kw/0X/+6dw=",
+        "owner": "ggml-org",
+        "repo": "llama.cpp",
+        "rev": "b052049276778d47eb216739c9e1537d764c5585",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ggml-org",
+        "repo": "llama.cpp",
+        "type": "github"
+      }
+    },
     "llm-agents": {
       "inputs": {
         "bun2nix": "bun2nix",
@@ -806,6 +822,7 @@
         "jovian": "jovian",
         "korokoro": "korokoro",
         "lanzaboote": "lanzaboote",
+        "llama-cpp": "llama-cpp",
         "llm-agents": "llm-agents",
         "mandate": "mandate",
         "microvm": "microvm",
