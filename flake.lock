@@ -466,10 +466,37 @@
     },
     "mandate": {
       "inputs": {
+        "mandate-base": "mandate-base",
         "nixpkgs": [
           "nixpkgs"
         ],
         "treefmt-nix": [
+          "treefmt-nix"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797749171,
+        "narHash": "sha256-PBr/dc7jdTFZpgsA0RUUeTzy+vI2lK4FO4AU0twKK/s=",
+        "owner": "adeci",
+        "repo": "mandate",
+        "rev": "27e75d38af83a88090eadba69ce377176d40318e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "adeci",
+        "ref": "next",
+        "repo": "mandate",
+        "type": "github"
+      }
+    },
+    "mandate-base": {
+      "inputs": {
+        "nixpkgs": [
+          "mandate",
+          "nixpkgs"
+        ],
+        "treefmt-nix": [
+          "mandate",
           "treefmt-nix"
         ]
       },
@@ -483,8 +510,8 @@
       },
       "original": {
         "owner": "adeci",
-        "ref": "next",
         "repo": "mandate",
+        "rev": "864d9ed47b958833a301558ad8b26398c94f8a6c",
         "type": "github"
       }
     },
