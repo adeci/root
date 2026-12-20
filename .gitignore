@@ -11,6 +11,9 @@ config.tf.json
 .#*
 __pycache__/
 *.py[cod]
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
 .pi/
 .claude/
 *.har
