@@ -141,13 +141,14 @@ let
         beyond = lib.subtractLists [
           "leviathan"
           "daedalus"
+          "modus"
           "sequoia"
           "tag:gaming"
         ] grant.dst;
       in
       {
         assertion = beyond == [ ];
-        message = "inventory/tailscale-policy.nix grants: shared users may reach only leviathan, daedalus, sequoia and tag:gaming, not ${toString beyond}";
+        message = "inventory/tailscale-policy.nix grants: shared users may reach only leviathan, daedalus, modus, sequoia and tag:gaming, not ${toString beyond}";
       }
     ) sharedUserGrants
     ++ map (

@@ -205,10 +205,12 @@ in
       dst = [ "leviathan" ];
       ip = [ "*" ];
     }
-    # Farid's SSH login on daedalus.
     {
       src = [ "autogroup:shared" ];
-      dst = [ "daedalus" ];
+      dst = [
+        "daedalus"
+        "modus"
+      ];
       ip = [ "tcp:22" ];
     }
     # raidho's shared port; keeps sequoia:443 off-limits.
