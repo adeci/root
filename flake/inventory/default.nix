@@ -7,7 +7,8 @@ let
         ./schema.nix
         ./rules.nix
         ./references.nix
-        ../../inventory/network.nix
+        ../../inventory/machines.nix
+        ../../inventory/lan.nix
         (
           { config, ... }:
           {

@@ -9,134 +9,126 @@ let
   inherit (self.inventory.lan) vlans hosts;
   inherit (self.inventory.router.interfaces) wan;
 
-  # An nft set of interface names.
   interfaceSet = names: "{ ${lib.concatMapStringsSep ", " (name: ''"${name}"'') names} }";
-  gatewayInterfaces = interfaceSet (map (vlan: vlan.interface) (lib.attrValues vlans));
-  tailnetInterfaces = interfaceSet (
-    map (vlan: vlan.interface) (lib.filter (vlan: vlan.tailnet) (lib.attrValues vlans))
-  );
-
-  # What each VLAN's clients may reach through Janus, besides replies.
-  zones = {
-    # Everything but mgmt, which only Janus reaches; vault and tenant included.
-    trusted = [ ''oifname != "${vlans.mgmt.interface}" counter name forward_accept_trusted accept'' ];
-    iot = [ ''oifname "${wan}" counter name forward_accept_iot_to_wan accept'' ];
-    # Printing to the trusted printer: LPD, IPP and JetDirect.
-    guest = [
-      ''oifname "${wan}" counter name forward_accept_guest_to_wan accept''
-      ''oifname "${vlans.trusted.interface}" ip daddr ${hosts.printer.ip} tcp dport { 515, 631, 9100 } counter name forward_accept_guest_to_printer accept''
-    ];
-    # Hosts with credentials, on their own VLAN: hosts sharing one bypass Janus.
-    vault = [ ''oifname "${wan}" counter name forward_accept_vault_to_wan accept'' ];
-    # Untrusted hosted workloads; whatever hosts them keeps them apart from each other.
-    tenant = [ ''oifname "${wan}" counter name forward_accept_tenant_to_wan accept'' ];
-    # Switches and access points only talk to Janus.
-    mgmt = [ ];
-  };
-
-  vlansWithoutZone = lib.subtractLists (lib.attrNames zones) (lib.attrNames vlans);
-
-  indent = lib.concatMapStrings (line: "  ${line}\n");
-  zoneJumps = indent (
-    lib.mapAttrsToList (name: _: ''iifname "${vlans.${name}.interface}" jump from-${name}'') zones
-  );
-  zoneChains = lib.concatStringsSep "\n" (
-    lib.mapAttrsToList (name: rules: "chain from-${name} {\n${indent rules}}\n") zones
-  );
-
-  adminInterfaces = interfaceSet [
-    vlans.trusted.interface
-    vlans.mgmt.interface
-  ];
+  interfacesOf =
+    picked: interfaceSet (map (vlan: vlan.interface) (lib.filter picked (lib.attrValues vlans)));
+  gatewayInterfaces = interfacesOf (_: true);
+  tailnetInterfaces = interfacesOf (vlan: vlan.tailnet);
+  adminInterfaces = interfacesOf (vlan: vlan.admin);
 
   # Unlogged chatter: SSDP, NAT-PMP/PCP, MikroTik MNDP and IP Cloud, Syncthing, Steam.
   chatterPorts = "{ 1900, 5351, 5678, 15252, 21027, 27036 }";
 
-  chains = ''
-    chain input {
-      type filter hook input priority 0; policy drop;
+  rule = chain: verdict: what: match: {
+    inherit chain verdict match;
+    counter = "${chain}_${verdict}_${lib.replaceStrings [ "-" ] [ "_" ] what}";
+  };
+  input = rule "input";
+  forward = rule "forward";
 
-      ct state established,related counter name input_accept_established_related accept
-      ct state invalid counter name input_drop_invalid drop
-      iif lo counter name input_accept_loopback accept
-      ip protocol icmp counter name input_accept_icmp accept
-
-      iifname ${gatewayInterfaces} udp dport { 53, 67 } counter name input_accept_dhcp_dns accept
-      iifname ${gatewayInterfaces} tcp dport 53 counter name input_accept_dhcp_dns accept
-      iifname "${vlans.mgmt.interface}" udp dport 123 counter name input_accept_ntp accept
-
-      # WireGuard authenticates the tunnel; Tailscale ACLs decide who gets in.
-      iifname "${wan}" udp dport 41641 counter name input_accept_tailscale_direct_udp accept
-
-      # Tailnet is the admin plane for Janus itself.
-      iifname "tailscale0" counter name input_accept_tailnet_admin accept
-
-      iifname ${adminInterfaces} tcp dport 22 counter name input_accept_ssh_admin accept
-
-      fib daddr type { broadcast, multicast } counter name input_drop_default drop
-      udp dport ${chatterPorts} counter name input_drop_default drop
-      limit rate 6/minute burst 12 packets log prefix "janus-fw input-drop " level info
-      counter name input_drop_default drop
-    }
-
-    chain forward {
-      type filter hook forward priority 0; policy drop;
-
-      ct state established,related counter name forward_accept_established_related accept
-      ct state invalid counter name forward_drop_invalid drop
-
-      # Tailscale subnet routes; the tailnet policy decides who may use them.
-      iifname "tailscale0" oifname ${tailnetInterfaces} counter name forward_accept_tailscale_to_local accept
-
-    ${zoneJumps}
-      fib daddr type { broadcast, multicast } counter name forward_drop_default drop
-      udp dport ${chatterPorts} counter name forward_drop_default drop
-      limit rate 6/minute burst 12 packets log prefix "janus-fw forward-drop " level info
-      counter name forward_drop_default drop
-    }
-
-    ${zoneChains}
-    chain output {
-      type filter hook output priority 0; policy accept;
-    }
-  '';
-
-  # Each is <chain>_<verdict>_<what>; the metric's labels come from the name.
-  counterNames = [
-    "input_accept_established_related"
-    "input_drop_invalid"
-    "input_accept_loopback"
-    "input_accept_icmp"
-    "input_accept_dhcp_dns"
-    "input_accept_ntp"
-    "input_accept_tailscale_direct_udp"
-    "input_accept_tailnet_admin"
-    "input_accept_ssh_admin"
-    "input_drop_default"
-    "forward_accept_established_related"
-    "forward_drop_invalid"
-    "forward_accept_tailscale_to_local"
-    "forward_drop_default"
-    "forward_accept_guest_to_wan"
-    "forward_accept_guest_to_printer"
-    "forward_accept_iot_to_wan"
-    "forward_accept_tenant_to_wan"
-    "forward_accept_trusted"
-    "forward_accept_vault_to_wan"
+  dropRest = chain: [
+    (rule chain "drop" "default" "fib daddr type { broadcast, multicast }")
+    (rule chain "drop" "default" "udp dport ${chatterPorts}")
+    ''limit rate 6/minute burst 12 packets log prefix "janus-fw ${chain}-drop " level info''
+    (rule chain "drop" "default" "")
   ];
-  counters = map (
-    name:
+
+  zoneRules =
+    name: vlan:
     let
-      parts = lib.splitString "_" name;
+      inherit (vlan.reaches) everythingBut;
     in
-    {
+    lib.optional (everythingBut != null) (
+      forward "accept" name (
+        lib.optionalString (everythingBut != [ ])
+          "oifname != ${interfaceSet (map (other: vlans.${other}.interface) everythingBut)}"
+      )
+    )
+    ++ lib.optional vlan.reaches.wan (forward "accept" "${name}_to_wan" ''oifname "${wan}"'')
+    ++ lib.mapAttrsToList (
+      hostName: allowed:
+      let
+        host = hosts.${hostName};
+        ports = lib.concatMapStringsSep ", " toString allowed.tcp;
+      in
+      forward "accept" "${name}_to_${hostName}"
+        ''oifname "${vlans.${host.vlan}.interface}" ip daddr ${host.ip} tcp dport { ${ports} }''
+    ) vlan.reaches.hosts;
+
+  chain = name: entries: { inherit name entries; };
+  chains = [
+    (chain "input" (
+      [
+        "type filter hook input priority 0; policy drop;"
+        ""
+        (input "accept" "established_related" "ct state established,related")
+        (input "drop" "invalid" "ct state invalid")
+        (input "accept" "loopback" "iif lo")
+        (input "accept" "icmp" "ip protocol icmp")
+        ""
+        (input "accept" "dhcp_dns" "iifname ${gatewayInterfaces} udp dport { 53, 67 }")
+        (input "accept" "dhcp_dns" "iifname ${gatewayInterfaces} tcp dport 53")
+        (input "accept" "ntp" ''iifname "${vlans.mgmt.interface}" udp dport 123'')
+        ""
+        "# WireGuard authenticates the tunnel; Tailscale ACLs decide who gets in."
+        (input "accept" "tailscale_direct_udp" ''iifname "${wan}" udp dport 41641'')
+        ""
+        "# Tailnet is the admin plane for Janus itself."
+        (input "accept" "tailnet_admin" ''iifname "tailscale0"'')
+        ""
+        (input "accept" "ssh_admin" "iifname ${adminInterfaces} tcp dport 22")
+        ""
+      ]
+      ++ dropRest "input"
+    ))
+    (chain "forward" (
+      [
+        "type filter hook forward priority 0; policy drop;"
+        ""
+        (forward "accept" "established_related" "ct state established,related")
+        (forward "drop" "invalid" "ct state invalid")
+        ""
+        "# Tailscale subnet routes; the tailnet policy decides who may use them."
+        (forward "accept" "tailscale_to_local" ''iifname "tailscale0" oifname ${tailnetInterfaces}'')
+        ""
+      ]
+      ++ lib.mapAttrsToList (name: vlan: ''iifname "${vlan.interface}" jump from-${name}'') vlans
+      ++ [ "" ]
+      ++ dropRest "forward"
+    ))
+  ]
+  ++ lib.mapAttrsToList (name: vlan: chain "from-${name}" (zoneRules name vlan)) vlans
+  ++ [ (chain "output" [ "type filter hook output priority 0; policy accept;" ]) ];
+
+  entryText =
+    entry:
+    if lib.isString entry then
+      entry
+    else
+      lib.concatStringsSep " " (
+        lib.optional (entry.match != "") entry.match ++ [ "counter name ${entry.counter} ${entry.verdict}" ]
+      );
+  chainText =
+    { name, entries }:
+    "chain ${name} {\n${
+      lib.concatMapStrings (
+        entry:
+        let
+          text = entryText entry;
+        in
+        lib.optionalString (text != "") "  ${text}" + "\n"
+      ) entries
+    }}\n";
+
+  counters = lib.unique (
+    map (entry: {
       family = "inet";
       table = "filter";
-      inherit name;
-      chain = builtins.elemAt parts 0;
-      action = builtins.elemAt parts 1;
-    }
-  ) counterNames;
+      name = entry.counter;
+      inherit (entry) chain;
+      action = entry.verdict;
+    }) (lib.filter lib.isAttrs (lib.concatMap (chain: chain.entries) chains))
+  );
   counterDeclarations = lib.concatMapStrings (counter: ''
     counter ${counter.name} {
       packets 0 bytes 0
@@ -145,19 +137,12 @@ let
   counterLabels = pkgs.writeText "janus-firewall-counters.json" (builtins.toJSON counters);
 in
 {
-  assertions = [
-    {
-      assertion = vlansWithoutZone == [ ];
-      message = "janus firewall has no forward zone for: ${lib.concatStringsSep ", " vlansWithoutZone}";
-    }
-  ];
-
   networking.firewall.enable = false;
   networking.nftables.enable = true;
   networking.nftables.ruleset = ''
     table inet filter {
     ${counterDeclarations}
-    ${chains}
+    ${lib.concatMapStringsSep "\n" chainText chains}
     }
 
     table ip nat {

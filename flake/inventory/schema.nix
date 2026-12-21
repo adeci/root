@@ -1,4 +1,4 @@
-# The shape of network.nix and its derived values.
+# The shape of machines.nix and lan.nix, and their derived values.
 { config, lib, ... }:
 let
   inherit (lib) mkOption types;
@@ -114,6 +114,35 @@ in
                   type = types.bool;
                   default = true;
                   description = "Whether its devices are personal ones. Off for guests and tenants: the router exports none of their requested names and reports none as new.";
+                };
+                admin = mkOption {
+                  type = types.bool;
+                  default = false;
+                  description = "Whether its clients may ssh into the router.";
+                };
+                reaches = {
+                  everythingBut = mkOption {
+                    type = types.nullOr (types.listOf vlanName);
+                    default = null;
+                    description = "VLANs its clients do not reach, when they reach everything else through the router: the internet, the tailnet and every other VLAN. Null when they reach only what wan and hosts say.";
+                  };
+                  wan = mkOption {
+                    type = types.bool;
+                    default = false;
+                    description = "Whether its clients reach the internet.";
+                  };
+                  hosts = mkOption {
+                    type = types.attrsOf (
+                      types.submodule {
+                        options.tcp = mkOption {
+                          type = types.listOf types.port;
+                          description = "The TCP ports its clients reach on the host.";
+                        };
+                      }
+                    );
+                    default = { };
+                    description = "LAN hosts on other VLANs its clients reach, by host name.";
+                  };
                 };
                 interface = mkOption {
                   type = types.str;
@@ -562,7 +591,7 @@ in
       description = "MAC addresses no access point lets onto any of its Wi-Fi networks.";
     };
 
-    # Not from network.nix.
+    # Not from the data files.
 
     routeros = {
       models = mkOption {

@@ -1,4 +1,4 @@
-# Rules for the data files besides network.nix.
+# Rules for the data files besides machines.nix and lan.nix.
 { config, lib, ... }:
 let
   inherit (config)

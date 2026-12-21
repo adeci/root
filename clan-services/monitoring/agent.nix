@@ -467,7 +467,7 @@ in
           assertions = [
             {
               assertion = tailnetAddress != null;
-              message = "@adeci/monitoring: ${machineName} needs machines.${machineName}.tailnet in inventory/network.nix for node_exporter to listen on.";
+              message = "@adeci/monitoring: ${machineName} needs machines.${machineName}.tailnet in inventory/machines.nix for node_exporter to listen on.";
             }
           ];
 

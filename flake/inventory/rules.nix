@@ -1,4 +1,4 @@
-# Rules for network.nix that types can't express.
+# Rules for machines.nix and lan.nix that types can't express.
 { config, lib, ... }:
 let
   inherit (config.lan) cables hosts vlans;
@@ -6,7 +6,7 @@ let
   inherit (config.routeros) models;
   inherit (import ./lib.nix { inherit lib; }) addressNumber carriedVlans inBlock;
 
-  # A value and the path in network.nix it is written at.
+  # A value and the path it is written at.
   valueAt = path: value: { inherit path value; };
 
   # Each value in `values` (from valueAt) may sit at one path only.

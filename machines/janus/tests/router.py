@@ -6,20 +6,17 @@ inventory = json.loads(inventory_json)
 vlans = inventory["lan"]["vlans"]
 hosts = inventory["lan"]["hosts"]
 
-# firewall.nix's zones, "wan" being the internet.
-zones = {
-    "trusted": (set(vlans) - {"mgmt"}) | {"wan"},
-    "iot": {"wan"},
-    "guest": {"wan"},
-    "vault": {"wan"},
-    "tenant": {"wan"},
-    "mgmt": set(),
-}
-# The VLANs firewall.nix lets ssh into janus.
-admin_vlans = {"trusted", "mgmt"}
-# Guests may print (LPD, IPP, JetDirect) but not reach the printer's web page.
-print_ports = [515, 631, 9100]
-web_port = 80
+
+def reached(vlan):
+    """The VLANs its clients reach whole, and "wan" for the internet."""
+    reaches = vlans[vlan]["reaches"]
+    if reaches["everythingBut"] is not None:
+        return (set(vlans) | {"wan"}) - set(reaches["everythingBut"])
+    return {"wan"} if reaches["wan"] else set()
+
+
+zones = {vlan: reached(vlan) for vlan in vlans}
+admin_vlans = {vlan for vlan, settings in vlans.items() if settings["admin"]}
 # An appliance's ssh port, which trusted hosts reach only through janus.
 appliance_ssh_port = 22
 
@@ -241,16 +238,20 @@ with subtest("a trusted host reaches an appliance on mgmt by neither ping nor ss
     ping(pool_hosts["trusted"], appliance, answered=False)
     connect(pool_hosts["trusted"], appliance, appliance_ssh_port, accepted=False)
 
-with subtest("guests print to the printer, and reach neither its other ports nor another trusted host"):
-    guest = pool_hosts["guest"]
-    printer = hosts["printer"]["ip"]
-    for port in print_ports + [web_port]:
-        listen("printer", port)
-    for port in print_ports:
-        listen(pool_hosts["trusted"], port)
-        connect(guest, printer, port)
-        connect(guest, pool_addresses["trusted"], port, accepted=False)
-    connect(guest, printer, web_port, accepted=False)
+with subtest("a VLAN reaches a host on another on the ports the inventory gives it: not its other ports, nor its neighbours"):
+    for vlan, settings in vlans.items():
+        for name, allowed in settings["reaches"]["hosts"].items():
+            source = pool_hosts[vlan]
+            target = hosts[name]
+            whole = target["vlan"] in zones[vlan]
+            other_port = next(port for port in range(80, 65536) if port not in allowed["tcp"])
+            for port in allowed["tcp"] + [other_port]:
+                listen(name, port)
+            for port in allowed["tcp"]:
+                listen(pool_hosts[target["vlan"]], port)
+                connect(source, target["ip"], port)
+                connect(source, pool_addresses[target["vlan"]], port, accepted=whole)
+            connect(source, target["ip"], other_port, accepted=whole)
 
 with subtest("janus answers ssh on the admin VLANs only, and the router modules' exporters on none"):
     janus.wait_for_open_port(ssh_port)
