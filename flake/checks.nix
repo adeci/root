@@ -57,12 +57,13 @@ in
           # Alert rules, routing and the ntfy bridge; the monitoring server is Linux.
           monitoring = callPackage ../clan-services/monitoring/tests { };
 
-          # janus's and leviathan's own alert rules, grouped as the server loads them.
+          # Per-machine alert rules, grouped as the server loads them.
           machine-rules =
             let
               ruleTests = {
                 janus = import ../machines/janus/monitoring/rule-tests.nix;
                 leviathan = import ../machines/leviathan/rule-tests.nix;
+                sequoia = import ../machines/sequoia/rule-tests.nix;
               };
               rules = import ../clan-services/monitoring/rules.nix {
                 inherit lib;

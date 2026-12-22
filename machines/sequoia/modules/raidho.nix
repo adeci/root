@@ -152,6 +152,38 @@ in
       locations."/" = proxyLocation;
     };
 
+    "${host}-metrics" = {
+      serverName = tsHost;
+      listen = [
+        {
+          addr = "0.0.0.0";
+          port = config.monitoring.exporters.raidho;
+        }
+        {
+          addr = "[::]";
+          port = config.monitoring.exporters.raidho;
+        }
+      ];
+      extraConfig = ''
+        allow 127.0.0.0/8;
+        allow ::1;
+        allow ${tailnet.cidr};
+        allow fd7a:115c:a1e0::/48;
+        deny all;
+      '';
+      locations = {
+        "= /metrics" = {
+          proxyPass = "http://${cfg.listen}/metrics";
+          recommendedProxySettings = false;
+          extraConfig = ''
+            proxy_http_version 1.1;
+            proxy_set_header Host ${tsHost};
+          '';
+        };
+        "/".return = "404";
+      };
+    };
+
     "${host}-shared" = {
       serverName = tsHost;
       listen = [

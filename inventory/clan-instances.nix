@@ -80,8 +80,7 @@
 
             leviathan.settings = import ../machines/leviathan/monitoring.nix;
 
-            # cloudflared's own default port, here open to the tailnet.
-            sequoia.settings.exporters.cloudflared = 20241;
+            sequoia.settings = import ../machines/sequoia/monitoring.nix;
           };
         };
         server = {

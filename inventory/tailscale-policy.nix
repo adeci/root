@@ -348,6 +348,7 @@ in
       src = "conduit";
       accept = [
         "daedalus:9100"
+        "sequoia:9484"
         "sequoia:20241"
         "sequoia:9094"
         "leviathan:25568"
@@ -376,6 +377,7 @@ in
       src = owner;
       deny = [
         "sequoia:5432"
+        "sequoia:9484"
         "praxis:9100"
         "janus:9547"
         "sequoia:9094"
