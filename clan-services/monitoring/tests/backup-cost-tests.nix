@@ -1,4 +1,3 @@
-# The backups page's cost queries against what the machines report.
 let
   cost = import ../dashboards/backup-cost.nix;
 

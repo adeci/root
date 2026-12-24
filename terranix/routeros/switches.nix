@@ -12,10 +12,8 @@ let
 
   switches = lib.filterAttrs (_: appliance: appliance.vlans != [ ]) appliances;
 
-  # Every port but the management port, in the model's order.
   bridgePorts = switch: lib.remove switch.managementPort models.${switch.model}.ports;
 
-  # Each VLAN of the switch with the bridge ports that carry it, tagged and untagged.
   vlanPorts =
     switch:
     lib.genAttrs switch.vlans (vlan: {

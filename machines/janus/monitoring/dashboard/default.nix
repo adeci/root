@@ -1,4 +1,3 @@
-# The router's dashboard, its sections in page order.
 network:
 let
   ui = import ../../../../clan-services/monitoring/dashboards/lib.nix;

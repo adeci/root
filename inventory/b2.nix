@@ -12,7 +12,6 @@ in
   buckets = {
     resticBackups = {
       name = "adeci-restic-backups";
-      # Clan var that terraform sets to each backup client's key.
       credentials = {
         generator = "restic-b2-credentials";
         file = "env";
@@ -20,7 +19,6 @@ in
     };
     ziplineShares = {
       name = "adeci-shares";
-      # Clan var that terraform sets to the bucket's key on the machine serving it.
       credentials = {
         machine = "conduit";
         generator = "zipline-b2-credentials";

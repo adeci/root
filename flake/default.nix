@@ -16,7 +16,7 @@
     ./wrappers.nix
   ];
 
-  # Helpers for downstream flakes; an option so several files can add to it.
+  # An option so several files can add to it.
   options.flake.lib = lib.mkOption {
     type = lib.types.lazyAttrsOf lib.types.raw;
     default = { };

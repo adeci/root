@@ -31,7 +31,6 @@
 
   tailscaleTravel.defaultExitNode = "sequoia";
 
-  # Restic instance and its excludes: inventory/clan-instances.nix.
   clan.core.state.home.folders = [ "/home/alex" ];
 
   # Firmware write-protects the SPD chip, so spd5118 fails to restore on every resume.

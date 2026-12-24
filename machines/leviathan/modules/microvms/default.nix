@@ -56,7 +56,6 @@ let
         env.WLR_NO_HARDWARE_CURSORS = "1";
       };
 
-      # The desktop is a bar: a button for each of these, the open windows, and a clock.
       desktopPrograms = [
         {
           name = "Files";

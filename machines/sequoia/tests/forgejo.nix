@@ -8,7 +8,6 @@ let
 
   resticClient = (import ../../../clan-services/restic).roles.client;
 
-  # The settings clan hands the role: checked against its interface, with its defaults.
   resticSettings =
     (lib.evalModules {
       modules = [
@@ -25,7 +24,6 @@ let
     }).config;
 
   testKey = import "${pkgs.path}/nixos/tests/ssh-keys.nix" pkgs;
-  # alex's keys, and one whose private half the test holds.
   declaredKeys = self.users.alex.sshKeys ++ [ testKey.snakeOilEd25519PublicKey ];
 in
 pkgs.testers.runNixOSTest {

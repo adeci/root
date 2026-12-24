@@ -8,7 +8,6 @@ let
 
   resticClient = (import ../../../clan-services/restic).roles.client;
 
-  # praxis's inventory settings, shared excludes included, checked against the interface.
   resticSettings =
     (lib.evalModules {
       modules = [
@@ -36,11 +35,10 @@ pkgs.testers.runNixOSTest {
       (resticClient.perInstance { settings = resticSettings; }).nixosModule
     ];
 
-    # As praxis's configuration declares it.
     clan.core.state.home.folders = [ "/home/alex" ];
     users.users.alex.isNormalUser = true;
 
-    # The real file comes from `clan vars set`; a local repository needs no credentials.
+    # A local repository needs no credentials.
     clan.core.vars.generators.restic-credentials.script = ''touch "$out/env"'';
 
     # The hourly try asks NetworkManager whether the network is metered.

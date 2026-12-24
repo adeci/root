@@ -5,7 +5,7 @@
   ...
 }:
 let
-  # Builds machines for `system`; eval warnings fail, as a build only prints them.
+  # Eval warnings fail, as a build only prints them.
   mkMachineChecks =
     flake: system:
     let
@@ -50,14 +50,12 @@ in
           # Reading the inventory runs its checks.
           inventory = pkgs.writeText "inventory" (lib.concatLines (lib.attrNames self.inventory));
 
-          # The home.links command through a series of switches, in a scratch home.
           home-links = callPackage ../modules/home-links/tests { };
         }
         // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
-          # Alert rules, routing and the ntfy bridge; the monitoring server is Linux.
+          # The monitoring server is Linux.
           monitoring = callPackage ../clan-services/monitoring/tests { };
 
-          # Per-machine alert rules, grouped as the server loads them.
           machine-rules =
             let
               ruleTests = {

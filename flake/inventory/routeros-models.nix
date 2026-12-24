@@ -1,6 +1,4 @@
-# MikroTik hardware by model.
 let
-  # A model's interface names: etherN, then sfp-sfpplusN.
   withPorts =
     model:
     model

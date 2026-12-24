@@ -1,5 +1,4 @@
 {
-  # System Settings steps only a person can take.
   darwin =
     {
       config,

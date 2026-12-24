@@ -298,7 +298,6 @@ in
       mount "server" "/" "0" ++ mount "server" "/nix/store" "1" ++ mount "laptop" "/" "0";
     alert_rule_test =
       let
-        # An alert on server's root filesystem.
         root = severity: summary: description: {
           exp_labels = {
             instance = "server";

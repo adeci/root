@@ -34,7 +34,6 @@ in
         description = "This machine's exporter ports by job, from its agent settings. Its modules make each exporter listen there.";
       };
 
-      # Agents push their journal with the password; nginx checks it against the htpasswd.
       config.clan.core.vars.generators.loki-auth = {
         share = true;
         files = {

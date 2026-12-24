@@ -1,4 +1,3 @@
-# Snapshot age, shared by the backups and fleet pages.
 let
   ui = import ./lib.nix;
 
@@ -17,7 +16,6 @@ in
 {
   inherit staleness;
 
-  # Fresh, old or too old over the time range, for the machines `matchers` select.
   timeline =
     {
       matchers,

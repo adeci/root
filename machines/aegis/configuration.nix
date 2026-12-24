@@ -25,7 +25,6 @@ in
     ext4-single-disk
   ];
 
-  # Restic instance and its excludes: inventory/clan-instances.nix.
   clan.core.state.home.folders = [ "/home/alex" ];
 
   wrappers.niri.machineConfig = # kdl

@@ -42,7 +42,6 @@ with subtest("seats boot with their GPU, address, and SSH host key"):
         assert bound(seat) == "vfio-pci", bound(seat)
         janus.wait_until_succeeds(f"{ssh(seat)} true", timeout=600)
         on_seat(seat, "grep -qx 0x10d3 /sys/bus/pci/devices/*/device")
-        # What Moonshine runs for a Moonlight stream.
         janus.succeed(
             f"{ssh(seat)} systemd-run --machine=gamer@.host --user --slice=moonshine"
             " --unit=moonshine-session /run/current-system/sw/bin/sleep infinity"

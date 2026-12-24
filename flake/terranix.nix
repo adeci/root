@@ -33,7 +33,6 @@
         ../terranix/hcloud.nix
         ../terranix/tailscale.nix
       ]
-      # A machine's own cloud resources, such as its server.
       ++ lib.filter builtins.pathExists (
         map (machine: ../machines/${machine}/terraform-configuration.nix) (
           lib.attrNames config.flake.inventory.machines

@@ -1,7 +1,6 @@
 # shellcheck shell=bash
 set -euo pipefail
 
-# Scratch home, fake store paths.
 export HOME=$PWD/home STATE_DIRECTORY=$PWD/state
 mkdir -p "$HOME" "$STATE_DIRECTORY" store
 one=$PWD/store/one
@@ -68,7 +67,6 @@ if home-links table; then fail "the run linked over a real file"; fi
 points_at ".private/kept link" "$one"
 cmp record-before "$STATE_DIRECTORY/linked" || fail "a refused run changed the record"
 
-# Every entry gone.
 switch
 absent .changed
 [[ -f $STATE_DIRECTORY/linked && ! -s $STATE_DIRECTORY/linked ]] || fail "the record is not empty"

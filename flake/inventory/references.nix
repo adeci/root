@@ -1,4 +1,3 @@
-# Rules for the data files besides machines.nix and lan.nix.
 { config, lib, ... }:
 let
   inherit (config)
@@ -79,7 +78,6 @@ let
     }
   ) (lib.filterAttrs (_: record: record ? ingressStream) cloudflare.dns);
 
-  # A stream's upstream: <machine>.<tailnet domain>:<port>.
   upstreamPattern = "([^.]+)\\.${lib.escapeRegex config.tailnet.domain}:([0-9]{1,5})";
 
   streamUpstreams = lib.concatLists (

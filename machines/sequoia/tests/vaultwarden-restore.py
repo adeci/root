@@ -59,7 +59,6 @@ with subtest("without its data or the backup copy, Vaultwarden forgets the sessi
     sequoia.fail(profile)
 
 with subtest("restoring like `clan backups restore` brings back the account and its session"):
-    # clan backups restore runs these on the machine for each state, with NAME and FOLDERS set.
     env = f"NAME={snapshots[0]['name']} FOLDERS={':'.join(folders)}"
     for command in [pre_restore, restore, post_restore]:
         sequoia.succeed(f"{env} {command}")

@@ -29,7 +29,6 @@ in
     "adeci.net"
   ];
 
-  # Keyed by machine, which gets its tunnel token as a clan var; healthPaths are probed.
   tunnels = {
     sequoia = {
       vault = {
@@ -73,7 +72,6 @@ in
     };
   };
 
-  # Clan var that terraform sets to each tunnel's token on the tunnel's machine.
   tunnelToken = {
     generator = "cloudflare-tunnel-token";
     file = "token";
@@ -110,7 +108,6 @@ in
 
     mc_dj2 = gameA "dj2";
     mc_gab = gameA "gab";
-    # Also SugKart's records service, which conduit proxies over HTTPS.
     kart = gameA "kart" // {
       healthPath = "/healthz";
     };

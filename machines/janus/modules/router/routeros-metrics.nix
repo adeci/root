@@ -13,7 +13,6 @@ let
   mainConfigPath = "/run/prometheus-mikrotik-exporter/config.yml";
   poeConfigPath = "/run/prometheus-mikrotik-poe-exporter/config.yml";
 
-  # The exporters' device list; the password is added when each service starts.
   devicesOf = lib.mapAttrsToList (
     name: appliance: {
       inherit name;
@@ -41,7 +40,6 @@ let
     }
   );
 
-  # The script reads an access point's Wi-Fi clients with its health.
   healthDevices = pkgs.writeText "routeros-health-devices.json" (
     builtins.toJSON (
       map (device: device // { wifi = appliances.${device.name}.wifi != null; }) (devicesOf appliances)

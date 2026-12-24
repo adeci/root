@@ -28,7 +28,6 @@ sequoia.wait_for_open_port(ssh_port)
 sequoia.succeed(f"install -D -m 0600 {private_key} /root/.ssh/id_ed25519")
 
 with subtest("the generated password signs the admin in, who creates repositories"):
-    # The SSH address Forgejo shows on the repository's page.
     clone_url = post_json("/user/repos", {"name": "probe", "private": True})["ssh_url"]
     post_json("/user/repos", {"name": "open", "private": False})
 
@@ -81,7 +80,6 @@ with subtest("a forge that starts from nothing has the accounts but not the repo
     sequoia.fail(f"{signed_in} {repository}")
 
 with subtest("restoring like `clan backups restore` brings back the repository and the key"):
-    # clan backups restore runs these on the machine for each state, with NAME and FOLDERS set.
     env = f"NAME={snapshots[0]['name']} FOLDERS={':'.join(folders)}"
     for command in [pre_restore, restore, post_restore]:
         sequoia.succeed(f"{env} {command}")

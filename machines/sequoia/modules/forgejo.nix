@@ -74,7 +74,6 @@ let
           --password "$(< "$CREDENTIALS_DIRECTORY/admin-password")" --must-change-password=false
       fi
 
-      # nixbot's account, kept on the password its machine holds too.
       ci=$(< ${generators.forge-ci.files.username.path})
       if forgejo admin user list | grep --quiet --word-regexp "$ci"; then
         forgejo admin user change-password --username "$ci" \
@@ -141,7 +140,6 @@ in
       };
       service.DISABLE_REGISTRATION = true;
       session.COOKIE_SECURE = true;
-      # What the new repository form starts with.
       repository.DEFAULT_PRIVATE = "private";
       actions.ENABLED = false;
     };
@@ -155,7 +153,6 @@ in
     after = [ "forgejo.service" ];
     partOf = [ "forgejo.service" ];
     wantedBy = [ "forgejo.service" ];
-    # Where Forgejo's command line finds the configuration and the database.
     environment = {
       USER = cfg.user;
       HOME = cfg.stateDir;

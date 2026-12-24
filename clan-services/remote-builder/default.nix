@@ -300,7 +300,6 @@
                 ConnectTimeout 10
             '';
 
-            # linux-builder listens on the server's loopback; the VM boots on first connection.
             linuxBuilderSsh = serverName: ''
               Host ${serverName}-linux-builder
                 HostName localhost

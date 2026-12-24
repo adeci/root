@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
 
-# Primes a fresh Mac for mac-install.
-
 set -euo pipefail
 
 repo=${BOOTSTRAP_REPO:-adeci/root}

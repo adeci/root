@@ -68,7 +68,6 @@ ui.row {
           name = "Lease names";
           hidden = true;
           datasource = ui.prometheus;
-          # Unreserved leases renewed in range, by newest name; reserved ones are named above.
           expr = "topk by (address, mac) (1, max by (address, mac, name) (${queries.leaseName ''last_over_time(janus_dhcp_lease_renewed_timestamp_seconds{${queries.router}, address!~"${queries.reservedAddresses}"}[$__range]) > time() - $__range_s''}))";
         }
         {

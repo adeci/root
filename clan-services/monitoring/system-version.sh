@@ -2,12 +2,10 @@
 output_file=$1
 nixpkgs_revision=$2
 nixpkgs_time=$3
-# The activated system, to compare with the booted one; none on macOS.
 system=${4:-}
 
 switch_time=$(stat --format=%Y /nix/var/nix/profiles/system)
 
-# A system's kernel version, as its modules directory is named.
 kernel_version() {
   local directories=("$1"/kernel-modules/lib/modules/*)
   basename "${directories[0]}"

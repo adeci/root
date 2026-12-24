@@ -10,7 +10,6 @@ let
 
   hcloudEdges = lib.filterAttrs (_: edge: edge.provider == "hcloud") ingress.edges;
 
-  # What an edge opens to the world: its static rules and each stream's listen port.
   openPorts =
     edgeName: edge:
     edge.firewall.staticRules or [ ]

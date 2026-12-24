@@ -1,4 +1,3 @@
-# The clan machines and the tailnet.
 {
   tailnet = {
     domain = "cymric-daggertooth.ts.net";

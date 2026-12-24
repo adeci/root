@@ -1,4 +1,3 @@
-# Checks inventory/ and publishes it as self.inventory.
 { lib, ... }:
 let
   inventory =
@@ -24,7 +23,6 @@ let
 
   problems = map (rule: rule.message) (lib.filter (rule: !rule.assertion) inventory.assertions);
 
-  # schema.nix types everything but the rules and the other data files.
   typed = removeAttrs inventory [
     "assertions"
     "b2"
@@ -35,7 +33,7 @@ let
   ];
 in
 {
-  # Lists every problem; deepSeq so type errors fail even in values nothing reads.
+  # deepSeq so type errors fail even in values nothing reads.
   flake.inventory =
     if problems == [ ] then
       builtins.deepSeq typed (removeAttrs inventory [ "assertions" ])

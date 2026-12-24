@@ -19,7 +19,6 @@ from mac_install.install import (
 
 from .conftest import ED25519, OTHER, Commands
 
-# What a real Mac's /etc/mac-setup.json holds for a step.
 SCROLL = "/usr/bin/sqlite3 '/Library/Application Support/com.apple.TCC/TCC.db' 'select auth_value from access where service = '\\''kTCCServiceAccessibility'\\'' and client = '\\''com.pilotmoon.scroll-reverser'\\''' 2>/dev/null | /usr/bin/grep -qx 2"
 URL = "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"
 SCROLL_REVERSER: dict[str, object] = {
@@ -31,7 +30,6 @@ SCROLL_REVERSER: dict[str, object] = {
 }
 SETUP: dict[str, object] = {"steps": [SCROLL_REVERSER], "uid": 501, "user": "ada"}
 
-# What a dry run may run: it only reads, here and on the Mac.
 READ_ONLY = [
     r"nix eval ",
     r"ssh-keyscan ",

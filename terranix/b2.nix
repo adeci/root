@@ -33,7 +33,6 @@ let
     };
   };
 
-  # What a bucket's key may do with its files.
   bucketKeyCapabilities = [
     "listBuckets"
     "listFiles"

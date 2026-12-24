@@ -1,6 +1,5 @@
 # shellcheck shell=bash
 directory=$1
-# Files of "<backup>\t<path>" lines: folders, then exclude patterns.
 folders=$2
 excludes=$3
 shift 3
@@ -47,7 +46,6 @@ for backup in "$@"; do
     count=$(jq length <<< "$snapshots")
     oldest=$(date --date "$(jq --raw-output '.[0].time' <<< "$snapshots")" +%s)
 
-    # date parses the times' UTC offsets.
     week_ago=$(($(date +%s) - 7 * 86400))
     added_this_week=0
     while read -r time bytes; do

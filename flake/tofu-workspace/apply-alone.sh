@@ -1,5 +1,4 @@
 # shellcheck shell=bash
-# A leading non-flag argument names the device to apply alone; tofu gets the rest.
 is_device() {
   jq -e --arg device "$1" 'has($device)' "$TARGETS" >/dev/null
 }

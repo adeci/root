@@ -1,5 +1,4 @@
 # shellcheck shell=bash
-# A fixed client on the mgmt bridge must get a lease and resolve through its DNS.
 namespace=deploy-guard
 udhcpc_log=$(mktemp)
 trap 'ip netns delete "$namespace" 2>/dev/null || true; rm -f "$udhcpc_log"' EXIT

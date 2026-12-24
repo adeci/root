@@ -3,7 +3,6 @@ let
   inherit (import ../lib.nix { inherit lib; }) nixEntries;
   inherit (config.flake) modules;
 
-  # One password per profile on every machine: asked for, or four random words.
   passwordModule =
     name: user:
     {

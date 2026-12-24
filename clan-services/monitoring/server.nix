@@ -152,7 +152,6 @@
           agents = roles.agent.machines;
           ntfyDelivery = settings.alertDelivery.ntfy;
           main = !settings.backup;
-          # Other servers; their Alertmanagers cluster with this one over the tailnet.
           peers = lib.attrNames (lib.removeAttrs roles.server.machines [ machineName ]);
           clustered = ntfyDelivery.enable && peers != [ ];
           tailnetAddress = machine: self.inventory.machines.${machine}.tailnet;
@@ -164,7 +163,6 @@
             machineRules = lib.mapAttrs (_: agent: agent.settings.rules) agents;
           };
 
-          # Restic clients from the inventory, which the backups page expects to report.
           backupClients = lib.attrNames (self.inventory.clanInstances.restic.roles.client.machines or { });
           dashboards = lib.foldl' lib.attrsets.unionOfDisjoint (import ./dashboards (
             lib.mapAttrs (
@@ -193,7 +191,6 @@
             if main then grafanaUrl else "https://${mainServer.settings.grafana.domain}/"
           }d/${dashboards.fleet.uid}";
 
-          # The server's own exporters carry its machine name, like every agent's.
           localScrape = job: port: {
             job_name = job;
             static_configs = [
@@ -204,7 +201,6 @@
             ];
           };
 
-          # What the fleet dashboard filters machines on, from the inventory.
           machineLabels =
             machine:
             let
@@ -215,7 +211,6 @@
               kind = if lib.elem "portable" tags then "laptop" else "server";
             };
 
-          # Every agent's exporters by job, reached over the tailnet under the machine name.
           agentJobs = lib.zipAttrs (
             lib.mapAttrsToList (
               machine: agent:
@@ -231,7 +226,6 @@
             ) agents
           );
 
-          # Default exporter ports; SMART from NixOS agents only.
           agentExporters =
             machine: agent:
             {
@@ -245,7 +239,6 @@
             }
             // agent.settings.exporters;
 
-          # A probe scrapes the prober's blackbox_exporter; __param labels set address and module.
           probes = lib.concatLists (
             lib.mapAttrsToList (
               machine: agent:

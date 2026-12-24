@@ -12,9 +12,7 @@ from urllib.parse import urlsplit
 
 import librouteros
 
-# Armed devices restore their config this long after arming unless confirmed.
 ROLLBACK_AFTER = 5 * 60
-# How long devices that answered before the apply get to answer again.
 ANSWER_WITHIN = 60
 TIMER = "net-apply-rollback"
 BACKUP = "net-apply.backup"

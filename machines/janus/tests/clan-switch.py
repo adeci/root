@@ -1,4 +1,3 @@
-# clan-switch.py ADDRESS SYSTEM: switch and confirm as `clan machines update` does.
 import logging
 import sys
 from pathlib import Path

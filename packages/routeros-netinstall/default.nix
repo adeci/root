@@ -24,7 +24,6 @@ let
     meta.platforms = lib.platforms.linux;
   };
 
-  # Hashes of this version's packages, by package name and architecture.
   npkHashes = {
     routeros-arm = "sha256-lQCnt2vusjy1/tCmUZ4dvGzccnj4rOe+LIdQQcLElvw=";
     routeros-arm64 = "sha256-pfyYQKeoeDLYHpaZzqga6Wmz2SSEegtFNpdOWlibIGc=";
@@ -41,7 +40,6 @@ writeShellApplication {
   text = ''
     exec python3 ${./netinstall.py} --version ${version} --netinstall-cli ${netinstall-cli}/bin/netinstall-cli "$@"
   '';
-  # One of this version's package files, e.g. `npk "arm64" "wifi-qcom"`.
   passthru.npk =
     arch: name:
     fetchurl {

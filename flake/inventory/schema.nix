@@ -1,4 +1,3 @@
-# The shape of machines.nix and lan.nix, and their derived values.
 { config, lib, ... }:
 let
   inherit (lib) mkOption types;
@@ -29,7 +28,7 @@ let
   machineName = types.enum (lib.attrNames inventory.machines);
   wifiName = types.enum (lib.attrNames inventory.wifi);
 
-  # Machines and every LAN host; a machine without a reservation can still be cabled.
+  # A machine without a reservation can still be cabled.
   cableEndNames = lib.sort lib.lessThan (
     lib.unique (lib.attrNames inventory.machines ++ lib.attrNames inventory.lan.hosts)
   );
@@ -46,7 +45,6 @@ let
     merge = lib.options.mergeEqualOption;
   };
 
-  # A DHCP reservation: the address a MAC gets on a VLAN.
   reservation = {
     options = {
       mac = mkOption { type = macAddress; };
@@ -185,7 +183,6 @@ in
         readOnly = true;
         default =
           let
-            # One record shape for every kind of host.
             host = lan: {
               inherit (lan) ip vlan;
               mac = lan.mac or null;
@@ -395,7 +392,6 @@ in
             { name, config, ... }:
             let
               leadsTo = parseCableEnd config.cable;
-              # A cable written on another appliance's port that leads to this one.
               incoming = lib.findFirst (
                 cable: cable.to == applianceName && cable.toPort == name
               ) null inventory.lan.cables;
@@ -534,7 +530,6 @@ in
                 };
               };
 
-              # Every model port, so each gets settings and a label.
               config.ports = lib.genAttrs models.${config.model}.ports (_: { });
             }
           )
@@ -591,8 +586,6 @@ in
       description = "MAC addresses no access point lets onto any of its Wi-Fi networks.";
     };
 
-    # Not from the data files.
-
     routeros = {
       models = mkOption {
         type = types.attrsOf types.attrs;
@@ -631,8 +624,6 @@ in
       };
     };
 
-    # Untyped; references.nix checks the names they use.
-
     b2 = mkOption {
       type = types.raw;
       description = "inventory/b2.nix: the Backblaze B2 buckets.";
@@ -665,7 +656,6 @@ in
     };
   };
 
-  # Servers: every tailnet machine that isn't portable.
   config.tailnet.deviceTags = lib.mapAttrs (_: _: [ "tag:server" ]) (
     lib.filterAttrs (
       _: machine: machine.tailnet != null && !lib.elem "portable" machine.tags

@@ -8,7 +8,6 @@
 let
   inherit (self.inventory) lan machines;
   inherit (lan) vlans hosts;
-  # lan.dns names resolve to a LAN host's address or a machine's tailnet address.
   dnsAddresses = lib.mapAttrs' (
     _: record:
     lib.nameValuePair record.host (

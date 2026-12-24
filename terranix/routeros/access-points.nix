@@ -30,10 +30,8 @@ let
   # Radios exist after netinstall; the import blocks bring them into state on first apply.
   radios = accessPoint: models.${accessPoint.model}.radios;
 
-  # The VLANs an access point's networks join.
   wifiVlans = accessPoint: lib.unique (map (network: wifi.${network}.vlan) accessPoint.wifi);
 
-  # One resource per access point and Wi-Fi VLAN or network, named <ap>_<key>.
   forEachAccessPoint =
     keys: resource:
     lib.concatMapAttrs (

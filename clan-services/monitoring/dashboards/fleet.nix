@@ -3,7 +3,6 @@ machines:
 let
   ui = import ./lib.nix;
 
-  # Every panel but the public names, which belong to no listed machine, matches the pickers.
   selected = ''os=~"$os", kind=~"$kind", instance=~"$host"'';
   # The jobs keep out the Alloy-era series still stored under the same names.
   node = ''job="node", ${selected}'';
@@ -15,7 +14,6 @@ let
   smart = ''job=~"smartctl|node", ${selected}'';
   machine = "instance, os, kind";
 
-  # A colour per machine, unique within its kind.
   machinesByKind = builtins.groupBy (name: machines.${name}.kind) (builtins.attrNames machines);
   machineColours = builtins.concatLists (
     builtins.attrValues (builtins.mapAttrs (_: ui.coloursByName) machinesByKind)
@@ -24,9 +22,7 @@ let
     builtins.filter (name: machines.${name}.os == "linux") (builtins.attrNames machines)
   );
 
-  # A Linux machine's reading from its last boot, or the shutdown before it.
   bootReading = metric: "max by (instance) (${metric}{${linux}})";
-  # The units slowest to start or to stop, five a machine, the slowest in the fleet first.
   slowestUnits =
     { title, metric }:
     ui.mergedTable {
@@ -75,11 +71,8 @@ let
       }
     );
 
-  # 1 up, 0 down.
   up = kind: ''max by (${machine}) (up{${node}, kind="${kind}"})'';
-  # A public name's reading from the last request to it.
   publicName = metric: ''max by (name) (${metric}{job="probe"})'';
-  # Shared with the backups page.
   backupFreshness = import ./backup-freshness.nix;
   backupClients = builtins.filter (name: machines.${name}.backsUp) (builtins.attrNames machines);
   # Idle over all CPU time, not the step: a machine up for part of a step would read near 100 %.
@@ -98,7 +91,7 @@ let
   waiting =
     resource: "rate(node_pressure_${resource}_waiting_seconds_total{${linux}}[$__rate_interval])";
   pressure = resource: "100 * max by (instance) (${waiting resource})";
-  # The worst of the three; each carries its resource as a label, or `or` would keep only the first.
+  # Each carries its resource as a label, or `or` would keep only the first.
   worstPressure =
     let
       named = resource: ''label_replace(${waiting resource}, "resource", "${resource}", "", "")'';
@@ -112,14 +105,13 @@ let
     "max by (${machine}) (avg_over_time(node_hwmon_temp_celsius{${matchers}}[$__rate_interval]) * on (instance, chip) group_left (chip_name) node_hwmon_chip_names{${matchers}, ${cpuChips}}) or max by (${machine}) (macos_cpu_temperature_celsius{${matchers}})";
   # Whole disks (NVMe, SCSI, SATA, virtio, SD cards), not partitions, device mapper or optical.
   physicalDisks = ''device=~"nvme[0-9]+n[0-9]+|[hsv]d[a-z]+|xvd[a-z]+|mmcblk[0-9]+"'';
-  # Received plus sent on the busiest interface, so bridges don't count twice.
+  # The busiest interface, so bridges don't count twice.
   networkTraffic =
     matchers:
     let
       interfaces = ''device!~"lo|lo0", ${matchers}'';
     in
     "8 * max by (instance) (rate(node_network_receive_bytes_total{${interfaces}}[$__rate_interval]) + rate(node_network_transmit_bytes_total{${interfaces}}[$__rate_interval]))";
-  # Read plus written, per disk.
   diskIo =
     matchers:
     "rate(node_disk_read_bytes_total{${matchers}}[$__rate_interval]) + rate(node_disk_written_bytes_total{${matchers}}[$__rate_interval])";
@@ -129,13 +121,11 @@ let
   laptopBattery =
     reading:
     ''max by (${machine}) (${reading} * on (instance, power_supply) group_left () node_power_supply_info{${laptops}, type=~"Battery|InternalBattery", scope!="Device"})'';
-  # A Mac reports its charge against a maximum, and its health through its health job.
   batteryCharge = laptopBattery "(node_power_supply_capacity{${laptops}} or 100 * node_power_supply_current_capacity{${laptops}} / node_power_supply_max_capacity{${laptops}})";
   batteryHealth = "clamp_max(100 * (${laptopBattery "(node_power_supply_energy_full{${laptops}} / node_power_supply_energy_full_design{${laptops}} or node_power_supply_charge_full{${laptops}} / node_power_supply_charge_full_design{${laptops}})"} or max by (${machine}) (macos_battery_health_ratio{${laptops}})), 100)";
   laptopsOnline = "up{${laptops}} == 1";
   # dbus-broker logs this at error level whenever a user manager starts; not a failure.
   journalErrors = ''{instance=~"$host", level=~"emerg|alert|crit|err"} != "Ignoring duplicate name"'';
-  # Each line says where it's from.
   recentErrors = ''${journalErrors} | line_format "{{.instance}} {{.service_name}}: {{__line__}}"'';
   # A message is its first line with whole numbers as N, so its repeats group together.
   errorMessages = ''${journalErrors} | label_format service=`{{ regexReplaceAll "[0-9]+" .service_name "N" }}`, message=`{{ regexReplaceAll "\\b[0-9]+\\b" (regexReplaceAll "(?s)\n.*" __line__ "") "N" | trunc 160 }}`'';
@@ -190,26 +180,21 @@ let
       }
     ];
 
-  # A drive's reading, with its model.
   drive =
     expr:
     "max by (instance, device, model_name) ((${expr}) * on (instance, device) group_left (model_name) smartctl_device{${smart}})";
-  # The bad sectors a SATA drive counts, or an NVMe drive's media errors.
   driveErrors =
     ''sum by (instance, device) (smartctl_device_attribute{${smart}, attribute_name=~"Reallocated_Sector_Ct|Current_Pending_Sector|Offline_Uncorrectable|Reported_Uncorrect", attribute_value_type="raw"})''
     + " or max by (instance, device) (smartctl_device_media_errors{${smart}})";
 
   # When the newest nixpkgs any machine runs, picked or not, was committed.
   newestNixpkgsTime = ''scalar(max(system_nixpkgs_timestamp_seconds{job="node"}))'';
-  # Machines behind it, or whose kernel waits for a reboot: the only ones Updates lists.
   outdated = "(${newestNixpkgsTime} - max by (instance) (system_nixpkgs_timestamp_seconds{${node}}) > 0) or max by (instance) (reboot_required{${node}}) == 1";
-  # An outdated machine's reading, keeping the reason label the Reboot column shows.
   update = expr: "max by (instance, reason) (${expr}) and on (instance) (${outdated})";
 in
 ui.dashboard {
   uid = "fleet";
   title = "Fleet";
-  # Which machines back up, what they store and what it costs.
   links.Backups = "backups";
   # Host's All is the hosts os and kind leave, which narrows the journal too (no os/kind there).
   variables = [
@@ -224,7 +209,6 @@ ui.dashboard {
       label = "Kind";
       query = ''label_values(up{job="node"}, kind)'';
       allValue = ".*";
-      # Servers first.
       sort = 2;
     })
     (ui.labelVariable {
@@ -836,7 +820,6 @@ ui.dashboard {
             }
           ];
           renamedColumns.instance = "Host";
-          # Ready and Finished count from the kernel's start; Finished includes catch-up jobs.
           columns = [
             {
               name = "Ready";

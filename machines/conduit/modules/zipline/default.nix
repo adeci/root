@@ -45,7 +45,6 @@ in
     restartUnits = [ "zipline.service" ];
   };
 
-  # Initial dashboard admin only; user API tokens are managed after signing in.
   clan.core.vars.generators.zipline-admin = {
     files."credentials.json".secret = true;
     runtimeInputs = [ pkgs.openssl ];

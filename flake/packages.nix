@@ -37,7 +37,6 @@ in
       apps.mac-install.program = packages.mac-install;
       apps.update-locks.program = packages.update-locks;
 
-      # Packages from packages/ and the exported wrappers build in `nix flake check`.
       checks = lib.mapAttrs' (name: lib.nameValuePair "package-${name}") (
         removeAttrs (
           packages // lib.getAttrs (lib.attrNames config.wrappers.packages) config.packages

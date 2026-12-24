@@ -175,7 +175,6 @@ in
           inherit (config.monitoring) textfileDirectory;
           yaml = pkgs.formats.yaml { };
           lokiAuth = config.clan.core.vars.generators.loki-auth;
-          # nixos-facter's finding: "none" on hardware, the hypervisor in a VM.
           virtualisation = config.hardware.facter.report.virtualisation or "none";
 
           # The journal goes to the main server: a backup keeps no logs.
@@ -231,7 +230,6 @@ in
             text = builtins.readFile ./restic-snapshots.sh;
           };
 
-          # One "<backup>\t<path>" line per entry in each backup's `paths` or `exclude`.
           backupPaths =
             option:
             pkgs.writeText "restic-${option}" (
@@ -329,7 +327,7 @@ in
 
               sources.journal.type = "journald";
 
-              # Syslog level names; kernel lines have no unit, so use the program.
+              # Kernel lines have no unit, so use the program.
               transforms.labelled = {
                 type = "remap";
                 inputs = [ "journal" ];
@@ -388,7 +386,6 @@ in
             serviceConfig = {
               Type = "oneshot";
               ExecStart = "${lib.getExe resticSnapshots} ${textfileDirectory} ${backupPaths "paths"} ${backupPaths "exclude"} ${lib.escapeShellArgs (lib.attrNames config.services.restic.backups)}";
-              # Caches each repository's size and the snapshots it was counted for.
               StateDirectory = "restic-snapshots";
             };
           };
@@ -402,7 +399,6 @@ in
             };
           };
 
-          # For the fleet dashboard's per-disk panels.
           systemd.services.filesystem-disks = {
             description = "Map mounted filesystems to their physical disks for node_exporter";
             wantedBy = [ "multi-user.target" ];
@@ -424,7 +420,6 @@ in
             };
           };
 
-          # Every boot and switch; $systemConfig lets it flag a pending reboot.
           system.activationScripts.system-version.text = "${
             recordSystemVersion {
               inherit
@@ -503,12 +498,11 @@ in
             mkdir -p ${textfileDirectory}
           '';
 
-          # What node_exporter can't get on macOS; SMART needs root.
+          # SMART needs root.
           launchd.daemons.macos-health = {
             command = "${lib.getExe macosHealth} ${textfileDirectory}/macos-health.prom";
             serviceConfig = {
               RunAtLoad = true;
-              # Dashboard temperatures are only as fresh as the last run.
               StartInterval = 60;
               StandardErrorPath = "/var/log/macos-health.log";
             };

@@ -15,7 +15,6 @@ let
     zoneOf
     ;
 
-  # Each tunnelled name with the firewall rules its entry gives.
   hosts = lib.listToAttrs (
     lib.concatMap (
       routes: map (route: lib.nameValuePair route.host (route.firewall or { })) (lib.attrValues routes)
@@ -125,7 +124,6 @@ let
 
   redirectRules = map (redirect: redirectRule redirect.host redirect.url) (lib.attrValues redirects);
 
-  # Rules come as { zone, rule }; each zone with rules gets one ruleset for the phase.
   rulesets =
     {
       phase,

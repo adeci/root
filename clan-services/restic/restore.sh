@@ -16,7 +16,6 @@ if [[ "${FOLDERS:-}" != "" ]]; then
   IFS=':' read -ra restore_folders <<<"$FOLDERS"
 fi
 
-# A state is selected when FOLDERS is empty or names one of its folders or a path inside one.
 state_selected() {
   local state="$1"
   local folder_state folder requested

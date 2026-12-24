@@ -168,7 +168,7 @@
             launchd.user.agents.atuin-login.serviceConfig = {
               ProgramArguments = [ (lib.getExe login) ];
               RunAtLoad = true;
-              # The server may not be reachable yet at login; retry every minute until it is.
+              # The server may not be reachable yet at login.
               KeepAlive.SuccessfulExit = false;
               ThrottleInterval = 60;
             };

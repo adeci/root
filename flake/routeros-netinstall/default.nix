@@ -13,7 +13,6 @@ in
     let
       netinstall = self'.packages.routeros-netinstall;
 
-      # Reinstall with the model's packages and a DHCP client on the management port that sends the name.
       netinstallProgram =
         name: appliance:
         let
@@ -39,7 +38,6 @@ in
           text = "exec ${lib.getExe netinstall} \\\n  ${lib.concatStringsSep " \\\n  " flags}\n";
         };
 
-      # Each appliance's reinstall and the API the router reaches it on, by name.
       devices = pkgs.writeText "net-rebuild-devices.json" (
         builtins.toJSON (
           lib.mapAttrs (name: appliance: {
@@ -51,7 +49,6 @@ in
       );
     in
     {
-      # Reinstall, forget old state, apply once the router reaches it.
       apps = lib.optionalAttrs (self'.packages ? routeros-netinstall) {
         net-rebuild.program = pkgs.writeShellApplication {
           name = "net-rebuild";

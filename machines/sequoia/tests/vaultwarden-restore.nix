@@ -8,7 +8,6 @@ let
 
   resticClient = (import ../../../clan-services/restic).roles.client;
 
-  # The settings clan hands the role: checked against its interface, with its defaults.
   resticSettings =
     (lib.evalModules {
       modules = [

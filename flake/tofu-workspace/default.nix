@@ -1,4 +1,3 @@
-# A Terraform workspace: tofu apps on Nix-built providers, plus a validate check.
 {
   inputs,
   lib,
@@ -54,7 +53,6 @@ let
     // extraArgs;
   };
 
-  # The tofu commands that reach the providers' endpoints.
   reachesProviders = [
     "plan"
     "apply"
@@ -77,7 +75,6 @@ let
     assert lib.assertMsg (addresses != [ ]) "the ${name} config has no resources of ${provider}";
     pkgs.writeText "${name}-${provider}-resources" (lib.concatLines addresses);
 
-  # Runs `text` in .terraform/<name> with the config installed and state credentials exported.
   app = command: text: {
     program = pkgs.writeShellApplication {
       name = "${appPrefix}-${command}";
@@ -86,7 +83,6 @@ let
         tofu
         clan-cli
       ]
-      # A script that reaches the providers' endpoints runs its part through `<appPrefix>-tunnel`.
       ++ lib.optional (tunnel != null) tunnelProgram
       ++ runtimeInputs;
       runtimeEnv = {
@@ -98,7 +94,6 @@ let
     };
   };
 
-  # Runs its arguments while the tunnel is open.
   tunnelProgram = pkgs.writeShellApplication {
     name = "${appPrefix}-tunnel";
     runtimeInputs = [ pkgs.openssh ];
@@ -111,11 +106,9 @@ let
 
   applyCommand = if apply == null then "tofu apply" else lib.getExe apply;
 
-  # `command` with the app's arguments, inside the tunnel when the workspace has one.
   throughTunnel =
     command: lib.optionalString (tunnel != null) "${lib.getExe tunnelProgram} " + ''${command} "$@"'';
 
-  # Each applyAlone device's resource list, for -target-file.
   aloneTargets = pkgs.writeText "${name}-apply-alone.json" (
     builtins.toJSON (lib.mapAttrs (_: targetFile) applyAlone)
   );
@@ -134,7 +127,6 @@ in
       )
       // lib.mapAttrs (_: builtins.readFile) scripts
     )
-    # Checks a leading device argument before anything runs.
     // lib.optionalAttrs (applyAlone != { }) {
       "${appPrefix}-apply".program = pkgs.writeShellApplication {
         name = "${appPrefix}-apply";

@@ -171,7 +171,6 @@ class Mac:
 
     target: str
     dry_run: bool
-    # The shared connection's socket.
     control: Path
     # --dry-run pins the confirmed key without touching known_hosts.
     pinned: list[str]

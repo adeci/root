@@ -9,7 +9,6 @@ let
   inherit (lib) mkOption types;
   freeform = types.attrsOf types.anything;
 
-  # Runs a clan vars generator from the modules.
   generate =
     name: generator:
     pkgs.runCommand "vars-${name}" { nativeBuildInputs = generator.runtimeInputs or [ ]; } ''
@@ -19,10 +18,8 @@ let
     '';
 in
 {
-  # Clan's real backup options turn each state's scripts into provider commands.
   imports = [ "${inputs.clan-core}/nixosModules/clanCore/backups.nix" ];
 
-  # Stub for the rest of clan; vars files point at their generator's output.
   options.clan.core = {
     settings.machine.name = mkOption {
       type = types.str;

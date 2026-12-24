@@ -7,7 +7,6 @@
 let
   version = "0.14.1";
 
-  # The release's builds and their SHA256SUMS entries, by system.
   builds = {
     x86_64-linux = {
       platform = "linux_amd64";

@@ -16,7 +16,6 @@ let
       }) config.home.links;
     };
 
-  # Table lines are "link<TAB>target".
   homeLinks =
     {
       config,

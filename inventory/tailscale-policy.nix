@@ -7,7 +7,6 @@
   ...
 }:
 let
-  # Personal tailnet login.
   owner = "alex.decious@gmail.com";
 
   # Where the forge's name resolves: sequoia's IPv6 address, which the sequoia host alias leaves out.
@@ -17,7 +16,6 @@ let
     builtins.attrNames tailnet.addresses
   );
 
-  # Machines an instance gives a role, by name or tag (all, nixos, darwin are clan's).
   roleMachines =
     instance: role:
     let

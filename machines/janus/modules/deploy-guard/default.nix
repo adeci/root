@@ -8,7 +8,6 @@ let
   inherit (self.inventory.lan) domain hosts vlans;
   checkClient = import ./check-client.nix;
 
-  # Take the address and print the lease's resolver.
   onLease = pkgs.writeShellScript "janus-lease-check-bound" ''
     [ "$1" = bound ] || exit 0
     ${lib.getExe' pkgs.iproute2 "ip"} address add "$ip/$mask" dev "$interface"

@@ -28,7 +28,6 @@
 
       allUsers = subscribers ++ publishers;
 
-      # Each user's generated values live in shell variables like alex_password.
       shellVariable =
         user: value: "${builtins.replaceStrings [ "-" "." ] [ "_" "_" ] user.name}_${value}";
       shellValue = user: value: "$" + shellVariable user value;

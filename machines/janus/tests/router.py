@@ -17,7 +17,6 @@ def reached(vlan):
 
 zones = {vlan: reached(vlan) for vlan in vlans}
 admin_vlans = {vlan for vlan, settings in vlans.items() if settings["admin"]}
-# An appliance's ssh port, which trusted hosts reach only through janus.
 appliance_ssh_port = 22
 
 # The appliance cabled to janus's mgmt port plugs in there; everything else on the trunk.
@@ -26,7 +25,6 @@ mgmt_port_host = next(
     for cable in inventory["lan"]["cables"]
     if cable["to"] == inventory["router"]["machine"] and cable["toPort"] == inventory["router"]["roles"]["mgmt"]
 )
-# A host on each VLAN without a reservation.
 pool_hosts = {vlan: f"pool-{vlan}" for vlan in vlans}
 
 
@@ -136,7 +134,6 @@ with subtest("the latency prober pings the internet once the ISP answers, though
         f"curl -sf http://127.0.0.1:{smokeping_port}/metrics | grep -Eq '^smokeping_requests_total\\{{.*\\}} [1-9]'", timeout=60
     )
 
-# The switch: every VLAN tagged on the trunk, mgmt untagged on the mgmt link.
 clients.succeed("ip link set trunk up", "ip link set mgmt up")
 for vlan, settings in vlans.items():
     clients.succeed(
@@ -190,7 +187,6 @@ with subtest("an appliance's replacement, with a new MAC, gets its address by it
 with subtest("each VLAN's resolver from DHCP answers lan.dns names, and internet names via the ISP, by UDP and TCP"):
     for vlan, host in pool_hosts.items():
         for record in inventory["lan"]["dns"].values():
-            # A name stands for a LAN host's address or a machine's tailnet address.
             expected = hosts[record["lan"]]["ip"] if record["lan"] else inventory["tailnet"][record["tailnet"]]
             assert resolve(host, record["host"]) == [expected], f"{record['host']} from {vlan}"
         assert resolve(host, internet_name) == [internet_address], f"{internet_name} from {vlan}"

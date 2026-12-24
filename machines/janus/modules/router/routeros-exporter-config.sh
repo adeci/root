@@ -1,5 +1,4 @@
 # shellcheck shell=bash
-# Adds the API password to each exporter device.
 base_config=$1
 output_file=$2
 

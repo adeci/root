@@ -8,7 +8,6 @@ let
   services = import ../clan-services { inherit inputs; };
   inherit (config.flake.inventory) tailnet;
 
-  # Clan inventory from a machine table: tags and class, deployed over the tailnet.
   mkInventory =
     {
       domain,
@@ -30,7 +29,6 @@ in
   perSystem =
     { pkgs, system, ... }:
     {
-      # One nixpkgs for machines, packages and tests.
       _module.args.pkgs = import inputs.nixpkgs {
         inherit system;
         config.allowUnfree = true;
@@ -38,11 +36,9 @@ in
       clan.pkgs = pkgs;
     };
 
-  # For other clans' clan.modules.
   flake.clanServices = services;
   flake.lib.mkInventory = mkInventory;
 
-  # Each machines/<name>/ is a machine: clan imports its configuration.nix and disko.nix.
   clan = {
     meta.name = "adeci";
     meta.domain = tailnet.domain;

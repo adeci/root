@@ -6,7 +6,6 @@
   ...
 }:
 let
-  # Pinged every second for latency percentiles, and every minute with the appliances.
   internetHosts = {
     cloudflare_dns = "1.1.1.1";
     google_dns = "8.8.8.8";

@@ -6,7 +6,6 @@ backup = f"restic-backups-{job}.service"
 when_due = f"restic-{job}-when-due.service"
 test_power = "/sys/module/test_power/parameters"
 
-# What the backup keeps, with what each file holds.
 kept = {
     "git/project/src/main.rs": "fn main() {}",
     "git/project/.jj/repo/store/type": "git",
@@ -14,7 +13,6 @@ kept = {
     ".cargo/config.toml": "[net]",
     ".local/share/PrismLauncher/instances/world/level.dat": "a world",
 }
-# What the exclude list leaves out, and a build folder that marks itself as a cache.
 left_out = [
     ".cache/thumbnails/a.png",
     ".cargo/registry/cache/crate.crate",

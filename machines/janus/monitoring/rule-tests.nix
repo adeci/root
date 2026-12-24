@@ -73,7 +73,6 @@ let
     };
   };
 
-  # A NewDevice alert on the test network's trusted VLAN.
   newDevice = labels: summary: description: {
     exp_labels = labels // {
       instance = "janus";
@@ -89,7 +88,6 @@ let
     inherit values;
   };
 
-  # The evaluating server's own Prometheus, keeping `days` of records.
   retention = days: {
     series = ''prometheus_tsdb_retention_limit_seconds{job="prometheus"}'';
     values = "${toString (days * 86400)}x800";

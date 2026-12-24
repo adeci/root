@@ -33,7 +33,6 @@
 
   tailscaleTravel.defaultExitNode = "sequoia";
 
-  # Restic instance and its excludes: inventory/clan-instances.nix.
   clan.core.state.home.folders = [ "/home/alex" ];
 
   wrappers.btop.settings.cpu_sensor = "k10temp/Tctl";

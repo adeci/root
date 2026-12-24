@@ -1,4 +1,3 @@
-# The router's network as its metrics name it.
 inventory:
 let
   router = ''instance="${inventory.router.machine}"'';
@@ -8,7 +7,6 @@ let
     cable: !(builtins.elem "portable" (inventory.machines.${cable.to}.tags or [ ]))
   ) inventory.lan.cables;
 
-  # Appliance end of each cable.
   nearEnds = map (cable: {
     inherit (cable) appliance port;
   }) steadyCables;
@@ -28,15 +26,12 @@ let
     }) (builtins.attrNames inventory.lan.hosts)
   );
 
-  # An address, or its first octets, in a regex.
   dotsOnly = builtins.replaceStrings [ "." ] [ "[.]" ];
 
-  # Every reserved address, as a regex.
   reservedAddresses = builtins.concatStringsSep "|" (
     map dotsOnly (builtins.attrNames hostsByAddress)
   );
 
-  # How long a device must have taken no lease to count as new.
   newDeviceDays = 30;
 
   # The deploy guard's lease check is janus itself, not a device.
@@ -52,9 +47,7 @@ in
     reservedAddresses
     newDeviceDays
     ;
-  # One appliance port for each known cable.
   cableNearEnds = portsByAppliance nearEnds;
-  # Machine at the other end of each cable, keyed like "nexus ether2".
   cableEnds = builtins.listToAttrs (
     map (cable: {
       name = "${cable.appliance} ${cable.port}";
@@ -62,7 +55,6 @@ in
     }) steadyCables
   );
 
-  # One query per appliance, matching its ports by `name` and `interface`, joined with `or`.
   onPorts =
     portsOf: query:
     let
@@ -74,7 +66,6 @@ in
       map (appliance: query (matchers appliance)) (builtins.attrNames portsOf)
     );
 
-  # New MACs on own networks.
   newDevices =
     within:
     let

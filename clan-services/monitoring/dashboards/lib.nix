@@ -9,13 +9,11 @@ let
     uid = "loki";
   };
 
-  # A panel whose queries each name their own data source.
   mixed = {
     type = "datasource";
     uid = "-- Mixed --";
   };
 
-  # A strip's colours: the idle shade, then a brighter one from each step's value up.
   shades = steps: {
     mode = "absolute";
     steps = [ (shade null "#1e2128") ] ++ steps;
@@ -33,7 +31,6 @@ let
   };
 
   thresholds = {
-    # A number with nothing to judge, in the text's colour.
     plain = {
       mode = "absolute";
       steps = [
@@ -105,7 +102,6 @@ let
       ];
     };
 
-    # An SSD's rated endurance used, in percent.
     wear = {
       mode = "absolute";
       steps = [
@@ -139,7 +135,7 @@ let
       ];
     };
 
-    # The seconds a certificate has left; its renewal is due a month ahead.
+    # Renewal is due a month ahead.
     certificateLifeSeconds = {
       mode = "absolute";
       steps = [
@@ -268,7 +264,6 @@ let
       }
     ];
 
-    # 0 and 1 as a dot, which the column's thresholds colour.
     dot = [
       {
         type = "value";
@@ -279,7 +274,6 @@ let
       }
     ];
 
-    # Blank at zero, so only a value above it stands out.
     blankZero = [
       {
         type = "value";
@@ -287,7 +281,6 @@ let
       }
     ];
 
-    # A drive's SMART self-assessment.
     passed = [
       {
         type = "value";
@@ -304,7 +297,6 @@ let
       }
     ];
 
-    # macOS's memory pressure level, as Activity Monitor colours it.
     memoryPressureLevel = [
       {
         type = "value";
@@ -325,7 +317,6 @@ let
       }
     ];
 
-    # Names only, for a strip coloured by its shades.
     memoryPressureLevelNames = [
       {
         type = "value";
@@ -337,7 +328,6 @@ let
       }
     ];
 
-    # The worst alert firing on a machine, by its severity.
     alertSeverity = [
       {
         type = "value";
@@ -355,7 +345,6 @@ let
       }
     ];
 
-    # An alert's severity label in its colour.
     severityColours = [
       {
         type = "value";
@@ -374,7 +363,6 @@ let
       }
     ];
 
-    # An HTTP status of 0: the request got no answer.
     noAnswer = [
       {
         type = "value";
@@ -424,7 +412,6 @@ let
       }
     ];
 
-    # A link's state, as its threshold colours it.
     linkState = [
       {
         type = "value";
@@ -436,7 +423,6 @@ let
       }
     ];
 
-    # A link's state in a table, where a link at full speed shows nothing.
     linkTrouble = [
       {
         type = "value";
@@ -471,7 +457,6 @@ let
       range = false;
     };
 
-  # Instant query shown as a table: always for Loki, on request for Prometheus.
   tableTarget =
     datasource: expr:
     if datasource == loki then
@@ -479,7 +464,6 @@ let
     else
       instantTarget expr "" // { format = "table"; };
 
-  # A panel's queries are named A, B, C… in order.
   lettered =
     targets:
     builtins.genList (
@@ -490,7 +474,6 @@ let
       }
     ) (builtins.length targets);
 
-  # Colours the series whose names match a regex, e.g. every series of one machine.
   colorOverrideMatching = regex: color: {
     matcher = {
       id = "byRegexp";
@@ -507,7 +490,6 @@ let
     ];
   };
 
-  # Colours that tell up to nine series apart.
   palette = [
     "#F2495C"
     "#FF9830"
@@ -520,7 +502,6 @@ let
     "#C8C8C8"
   ];
 
-  # Sorted names take the palette in turn: no repeats among up to nine.
   coloursByName =
     names:
     let
@@ -599,7 +580,6 @@ let
     }
     // (if description == null then { } else { inherit description; });
 
-  # Markdown, shown as is.
   text =
     {
       title,
@@ -639,7 +619,6 @@ let
       targets = lettered targets;
       fieldConfig = {
         defaults = {
-          # A series' colour follows its name, so a machine has the same one on every panel.
           color.mode = "palette-classic-by-name";
           inherit unit;
         }
@@ -695,7 +674,6 @@ let
     )
     // (if interval == null then { } else { inherit interval; });
 
-  # One row per series, its value over time as threshold colours.
   statusHistory =
     {
       title,
@@ -722,7 +700,6 @@ let
           thresholds = threshold;
           mappings = [ ];
           inherit unit;
-          # Borderless cells join into continuous bars.
           custom = {
             fillOpacity = 80;
             lineWidth = 0;
@@ -740,7 +717,6 @@ let
     }
     // (if description == null then { } else { inherit description; });
 
-  # One row per series, its state over time as the colours of its value mappings.
   stateTimeline =
     {
       title,
@@ -940,7 +916,6 @@ let
       type = "table";
       gridPos = { inherit w h; };
       fieldConfig = {
-        # Narrow enough that a dozen columns fit across the page.
         defaults = {
           custom.minWidth = 80;
         }
@@ -1010,7 +985,6 @@ let
     // (if sparklines == [ ] then { } else { maxDataPoints = 120; })
     // (if description == null then { } else { inherit description; });
 
-  # What an alert is about; the Alerts table joins these labels in this order.
   alertSubjects = [
     "mountpoint"
     "device"
@@ -1029,7 +1003,6 @@ let
     "mac"
   ];
 
-  # Firing alerts for `matchers`, critical first, with what they're about and since when.
   alerts =
     {
       w,
@@ -1040,7 +1013,6 @@ let
       title = "Alerts";
       inherit w h;
       noDataText = "No alert is firing";
-      # Critical first.
       sortBy = [
         {
           displayName = "Severity";
@@ -1105,7 +1077,6 @@ let
       };
     };
 
-  # A section of the page; collapsed, it shows only its title until opened.
   row =
     {
       title,
@@ -1117,7 +1088,6 @@ let
       type = "row";
     };
 
-  # Left to right on the 24-wide grid, wrapping below the line's tallest panel.
   flow =
     top:
     let
@@ -1180,7 +1150,6 @@ let
       panels = [ ];
     } rows).panels;
 
-  # Panel ids count down the page from 1, the panels inside collapsed rows included.
   number =
     let
       numberFrom =

@@ -1,4 +1,3 @@
-# Router alerts: its services, internet link and appliances.
 network:
 let
   router = ''instance="${network.instance}"'';

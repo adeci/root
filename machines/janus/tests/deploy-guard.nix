@@ -14,14 +14,13 @@ let
     builtins.readFile ../../../packages/clan-cli/confirm-switch.patch
   );
 
-  # One network per cable; the WAN leads nowhere, like an ISP outage.
+  # The WAN leads nowhere, like an ISP outage.
   cables = {
     wan = 1;
     lan = 2;
     mgmt = 3;
   };
 
-  # Take the lease's address, default route and DNS server.
   udhcpcScript = pkgs.writeShellScript "udhcpc-script" ''
     [ "$1" = bound ] || exit 0
     ip address add "$ip/$mask" dev "$interface"
@@ -42,7 +41,6 @@ pkgs.testers.runNixOSTest {
     {
       imports = [
         ../../../flake/tests/clan-stand-in.nix
-        # Declares the monitoring options the router modules read.
         (import ../../../clan-services/monitoring).perMachine.nixosModule
         ../modules/router
         ../modules/deploy-guard
@@ -87,7 +85,6 @@ pkgs.testers.runNixOSTest {
         };
       };
 
-      # The systems janus is switched to; specialisations keep its name and addresses.
       specialisation = {
         harmless.configuration = {
           environment.etc.deploy-guard-test.text = "harmless";
@@ -115,7 +112,6 @@ pkgs.testers.runNixOSTest {
       };
     };
 
-  # The switch and its hosts, one netns per host.
   nodes.clients = {
     virtualisation.interfaces = {
       trunk.vlan = cables.lan;
@@ -137,7 +133,6 @@ pkgs.testers.runNixOSTest {
       metrics_file = "${nodes.janus.monitoring.textfileDirectory}/deploy-guard.prom"
       busybox = "${lib.getExe pkgs.busybox}"
       udhcpc_script = "${udhcpcScript}"
-      # The patched clan-cli's own functions, on the Python it runs on.
       clan_python = "${clan-cli.pythonRuntime.withPackages (ps: [ ps.argcomplete ])}/bin/python3"
       clan_lib = "${clan-cli}/${clan-cli.pythonRuntime.sitePackages}"
       clan_switch_script = "${./clan-switch.py}"

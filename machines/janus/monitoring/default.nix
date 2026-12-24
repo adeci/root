@@ -1,4 +1,3 @@
-# Monitoring agent settings for the router.
 inventory:
 let
   network = import ./network.nix inventory;

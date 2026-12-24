@@ -17,10 +17,8 @@ let
 
   userAgentExpression = prefix: "starts_with(http.user_agent, ${quote prefix})";
 
-  # Requests to the hostname that meet every condition.
   hostExpression = hostname: conditions: allOf ([ "http.host eq ${quote hostname}" ] ++ conditions);
 
-  # The longest configured zone the hostname is in.
   zoneOf =
     hostname:
     let
@@ -34,7 +32,6 @@ in
 {
   inherit hostExpression zoneOf;
 
-  # Matches the rule's paths, methods and expression, whichever it has.
   ruleExpression =
     hostname: rule:
     let
@@ -51,7 +48,6 @@ in
     else
       hostExpression hostname [ (allOf conditions) ];
 
-  # Requests to the hostname under the path, from any of the user-agent prefixes if given.
   skipExpression =
     hostname: path: userAgentPrefixes:
     hostExpression hostname (

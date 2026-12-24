@@ -1,5 +1,4 @@
 # shellcheck shell=bash
-# Start the backup when due, unless offline, metered or the server is unreachable.
 restic=/run/current-system/sw/bin/restic-$JOB_NAME
 
 # After a sleep this runs before NetworkManager has the network back.

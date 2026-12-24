@@ -1,4 +1,3 @@
-# Rules for machines.nix and lan.nix that types can't express.
 { config, lib, ... }:
 let
   inherit (config.lan) cables hosts vlans;
@@ -6,10 +5,8 @@ let
   inherit (config.routeros) models;
   inherit (import ./lib.nix { inherit lib; }) addressNumber carriedVlans inBlock;
 
-  # A value and the path it is written at.
   valueAt = path: value: { inherit path value; };
 
-  # Each value in `values` (from valueAt) may sit at one path only.
   usedOnce =
     what: values:
     lib.mapAttrsToList (
@@ -25,7 +22,6 @@ let
 
   inVlan = vlan: inBlock vlan.cidr;
 
-  # Every LAN reservation's host name, at the path that makes it.
   reservations =
     lib.mapAttrsToList (name: _: valueAt "devices.${name}.lan" name) config.devices
     ++ lib.mapAttrsToList (name: _: valueAt "vms.${name}.lan" name) config.vms
@@ -42,12 +38,10 @@ let
       ) config.machines
     );
 
-  # The path that reserves each host name.
   reservedAt = lib.listToAttrs (
     map (reservation: lib.nameValuePair reservation.value reservation.path) reservations
   );
 
-  # Where a cable is written, and where it leads as written there.
   cablePath = cable: "appliances.${cable.appliance}.ports.${cable.port}.cable";
   leadsTo = cable: if cable.toPort == null then cable.to else "${cable.to}:${cable.toPort}";
 
@@ -62,7 +56,6 @@ let
     else
       true;
 
-  # What a port carries, in words.
   describeCarried =
     carried:
     if carried.untagged == null && carried.tagged == [ ] then
@@ -73,7 +66,6 @@ let
         ++ lib.optional (carried.tagged != [ ]) "${lib.concatStringsSep "+" carried.tagged} tagged"
       );
 
-  # What a router port carries, by the label on its case.
   routerPortCarries =
     label:
     if label == router.roles.lan then
@@ -83,7 +75,6 @@ let
     else
       carriedVlans null [ ];
 
-  # What the far end carries; null if unknown (a named NIC, or a host off the LAN).
   carriedWhereItLeads =
     cable:
     if appliances ? ${cable.to} then
@@ -166,7 +157,6 @@ let
     lib.mapAttrsToList (
       name: appliance:
       let
-        # Every port the appliance's entry mentions, at the path that mentions it.
         portsMentioned =
           lib.mapAttrsToList (port: _: valueAt "appliances.${name}.ports.${port}" port) appliance.ports
           ++ [ (valueAt "appliances.${name}.managementPort" appliance.managementPort) ];
@@ -199,7 +189,6 @@ let
     ) cables
   );
 
-  # A cable that names a host but not its NIC must be the host's only cable.
   hostsCabledWithoutNicHaveOneCable =
     let
       hostCables = lib.filter leadsToHost cables;

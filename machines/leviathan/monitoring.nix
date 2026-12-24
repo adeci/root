@@ -1,4 +1,3 @@
-# Monitoring agent settings: GPU alerts and dashboard.
 let
   ui = import ../../clan-services/monitoring/dashboards/lib.nix;
 

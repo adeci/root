@@ -32,7 +32,6 @@
 
   monitoring =
     let
-      # Probe a public name's health path, labelled with what serves it.
       probe = extra: entry: {
         name = entry.host;
         value = {

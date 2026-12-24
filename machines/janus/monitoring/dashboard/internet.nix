@@ -2,7 +2,6 @@
 let
   inherit (queries) router;
 
-  # One series per target: ISP gateway, two internet hosts, and the router's own resolver.
   probe =
     labels: pings: lookup:
     ''max by (${labels}) (${pings}{${router}, group=~"wan|internet"}) or max by (${labels}) (label_replace(label_replace(${lookup}{${router}}, "target", "resolver", "", ""), "address", "$1", "query", "(.+)"))'';

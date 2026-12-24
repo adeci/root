@@ -1,4 +1,3 @@
-# Monitoring agent settings: raidho metrics and alerts.
 let
   raidho = ''instance="sequoia", job="raidho"'';
 in

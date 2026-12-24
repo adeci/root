@@ -126,14 +126,12 @@
 
             states = lib.attrValues config.clan.core.state;
 
-            # One "<state>\t<folder>" line per state folder.
             stateFolders = pkgs.writeText "restic-state-folders.tsv" (
               lib.concatMapStrings (
                 state: lib.concatMapStrings (folder: "${state.name}\t${folder}\n") state.folders
               ) states
             );
 
-            # "<state>\t<hook>\t<command>" lines; hook is pre-backup or post-backup.
             stateCommands = pkgs.writeText "restic-state-commands.tsv" (
               lib.concatMapStrings (
                 state:
@@ -247,7 +245,6 @@
                 };
               };
 
-              # Every hour, and at once after a sleep or a boot that missed one.
               systemd.timers."restic-${jobName}-when-due" = lib.mkIf (!settings.alwaysOn) {
                 wantedBy = [ "timers.target" ];
                 timerConfig = {

@@ -1,6 +1,5 @@
 { lib }:
 {
-  # `<name>.nix` files and `<name>/default.nix` folders by name; lib.nix holds helpers.
   nixEntries =
     dir:
     lib.mapAttrs' (entry: _: lib.nameValuePair (lib.removeSuffix ".nix" entry) (dir + "/${entry}")) (

@@ -4,7 +4,6 @@ let
 
   powerOfTwo = n: if n == 0 then 1 else 2 * powerOfTwo (n - 1);
 
-  # An IPv4 address as one number, so addresses compare and mask.
   addressNumber =
     address:
     let
@@ -15,7 +14,6 @@ in
 {
   inherit addressNumber;
 
-  # Whether an address falls inside a block written as <address>/<prefix length>.
   inBlock =
     block: address:
     let
@@ -58,7 +56,6 @@ in
         port = lib.elemAt parts 2;
       };
 
-  # The untagged VLAN, if any, and the tagged ones sorted.
   carriedVlans = untagged: tagged: {
     inherit untagged;
     tagged = lib.sort lib.lessThan (lib.unique tagged);

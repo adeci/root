@@ -1,5 +1,4 @@
 {
-  # Store binaries re-signed with this Mac's own key.
   darwin =
     {
       config,

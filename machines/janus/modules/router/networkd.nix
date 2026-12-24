@@ -3,7 +3,6 @@ let
   inherit (self.inventory.lan) vlans;
   inherit (self.inventory.router) interfaces ports;
 
-  # Each VLAN's 802.1Q device on the LAN trunk.
   vlanDevice = vlan: "vlan${toString vlan.id}";
 
   # No IPv6 on the LAN for now; Tailscale manages its own.

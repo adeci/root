@@ -7,14 +7,12 @@ let
 
   node = ''job="node"'';
   machineCount = builtins.length (builtins.attrNames machines);
-  # The machines the inventory backs up.
   clients = builtins.filter (name: machines.${name}.backsUp) (builtins.attrNames machines);
 
   # Last report within the 30 days Prometheus keeps, so a laptop asleep or away keeps its row.
   latest = aggregation: selector: "${aggregation} by (instance) (last_over_time(${selector}[30d]))";
   newestSnapshot = latest "max" "restic_snapshot_timestamp_seconds{${node}}";
 
-  # A month's bill in 3 or 12 months.
   projectedCost =
     { title, expr }:
     ui.stat {
@@ -30,7 +28,6 @@ in
 ui.dashboard {
   uid = "backups";
   title = "Backups";
-  # The whole history Prometheus keeps.
   from = "now-30d";
   panels = [
     (ui.row {
@@ -57,7 +54,6 @@ ui.dashboard {
           columns = [
             {
               name = "Backed up";
-              # Room for the sort arrow beside the name.
               width = 110;
               # 2 with a snapshot, 1 for one the inventory backs up, 0 for the rest.
               expr = ''(${newestSnapshot} > bool 0) + 1 or group by (instance) (up{${node}, instance=~"${builtins.concatStringsSep "|" clients}"}) or 0 * group by (instance) (up{${node}})'';
@@ -290,7 +286,6 @@ ui.dashboard {
           w = 12;
           h = 10;
           unit = "decbytes";
-          # A bar a day, each machine's part stacked on the others', so a bar's height is the total.
           stackedBars = true;
           interval = "1d";
           overrides = ui.coloursByName clients;

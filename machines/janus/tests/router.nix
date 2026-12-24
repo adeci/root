@@ -9,7 +9,6 @@ let
   inherit (self.inventory.routeros) exporter;
   sshKeys = import "${pkgs.path}/nixos/tests/ssh-keys.nix" pkgs;
 
-  # Each cable into janus is a network of its own in the test.
   cables = {
     wan = 1;
     lan = 2;
@@ -40,7 +39,6 @@ let
     cp "$key.ds" "$out/trust-anchor"
   '';
 
-  # Take the lease's address, default route and DNS server.
   udhcpcScript = pkgs.writeShellScript "udhcpc-script" ''
     [ "$1" = bound ] || exit 0
     ip address add "$ip/$mask" dev "$interface"
@@ -48,7 +46,6 @@ let
     echo "nameserver $dns" > "/etc/netns/$(ip netns identify)/resolv.conf"
   '';
 
-  # Print the offered address without configuring it.
   udhcpcPrintScript = pkgs.writeShellScript "udhcpc-print" ''[ "$1" = bound ] && echo "$ip"'';
 in
 pkgs.testers.runNixOSTest {
@@ -58,7 +55,6 @@ pkgs.testers.runNixOSTest {
   nodes.janus = {
     imports = [
       ../../../flake/tests/clan-stand-in.nix
-      # Declares the monitoring options the router modules read.
       (import ../../../clan-services/monitoring).perMachine.nixosModule
       ../modules/router
     ];
@@ -70,9 +66,8 @@ pkgs.testers.runNixOSTest {
     };
 
     monitoring.exporters = (import ../monitoring self.inventory).exporters;
-    # The real password comes from `clan vars set`; no RouterOS device answers here anyway.
+    # No RouterOS device answers here anyway.
     clan.core.vars.generators.${exporter.generator}.script = ''touch "$out/${exporter.file}"'';
-    # As base.nix does; the firewall decides who reaches it.
     services.openssh.enable = true;
     # As clan-core sets it: network-online.target doesn't wait for the WAN.
     systemd.network.wait-online.enable = false;
@@ -131,7 +126,6 @@ pkgs.testers.runNixOSTest {
     environment.systemPackages = [ pkgs.dnsutils ];
   };
 
-  # The switches and every host on them, one netns per host.
   nodes.clients = {
     virtualisation.interfaces = {
       trunk.vlan = cables.lan;

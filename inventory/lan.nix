@@ -1,4 +1,3 @@
-# The home network.
 {
   lan = {
     domain = "lan";

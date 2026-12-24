@@ -18,7 +18,6 @@ in
   perSystem =
     { pkgs, ... }:
     {
-      # Export as packages only the wrappers that build on this platform.
       wrappers.control_type = "build";
       wrappers.packages = lib.mapAttrs (_: _: true) (
         availablePackages pkgs.stdenv.hostPlatform (

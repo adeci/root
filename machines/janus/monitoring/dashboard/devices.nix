@@ -6,7 +6,6 @@
 let
   inherit (queries) router mikrotik;
 
-  # One series per device as `name`: the router, then each appliance.
   device =
     routerReading: applianceReading:
     ''max by (name) (label_replace(${routerReading}, "name", "${network.instance}", "", "") or ${applianceReading})'';
@@ -15,7 +14,6 @@ let
   # Appliance alerts carry `name` or `target`; the rest are the router's.
   severity = ''label_replace(2 * ALERTS{${router}, alertstate="firing", severity="critical"} or ALERTS{${router}, alertstate="firing", severity="warning"}, "name", "$1", "target", "(.+)")'';
 
-  # Ports on known cables, as `port` "nexus ether2".
   onCables =
     query:
     ''label_join(${network.onPorts network.cableNearEnds query}, "port", " ", "name", "interface")'';

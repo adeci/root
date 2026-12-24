@@ -6,7 +6,6 @@ resume_seconds=$3
 mkdir -p /run/idle-poweroff
 cd /run/idle-poweroff || exit
 
-# How much a counter grew since the last run.
 grown() {
   echo $(($2 - $(cat "$1" 2> /dev/null || echo "$2")))
   echo "$2" > "$1"

@@ -75,7 +75,6 @@ in
           "${toString tunnelPorts.${name}}:${appliance.api.address}:${toString appliance.api.port}"
         ) appliances;
       };
-      # `net-apply <device>`: bring up a blank appliance while others are unreachable or blank.
       applyAlone = lib.mapAttrs (name: _: "routeros.${name}") appliances;
       # Changed devices roll back unless every device answers afterwards.
       apply = guardedApply;

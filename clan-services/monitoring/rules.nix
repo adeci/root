@@ -17,7 +17,6 @@ let
       rule;
 
   onlyAlwaysOn = expression: "(${expression}) and on (instance) instance:always_on";
-  # Machines that are not always on: laptops and handhelds.
   onlyLaptops = expression: "(${expression}) unless on (instance) instance:always_on";
 
   disk = import ./disks.nix;
@@ -25,7 +24,7 @@ let
   # Read-only bind mounts such as the Nix store would repeat their filesystem's alerts.
   writable = "on (instance, mountpoint) node_filesystem_readonly == 0";
 
-  # Reported hourly by the agent; 0 before the first snapshot.
+  # 0 before the first snapshot.
   snapshotAge = "time() - restic_snapshot_timestamp_seconds";
   staleBackup = "The newest snapshot in its {{ $labels.backup }} repository is {{ $value | humanizeDuration }} old; see `systemctl status restic-backups-{{ $labels.backup }}` on {{ $labels.instance }}.";
   # Last reported value, so alerts survive a night asleep.
@@ -40,11 +39,9 @@ let
     labels = { inherit instance; };
   }) alwaysOn;
 
-  # A data filesystem: a disk, not the small /boot partition beside it.
   dataFilesystem = ''job="node", ${disk}, mountpoint!~"/boot(/.*)?"'';
 
   diskRecords = [
-    # Physical disk per filesystem device: the agent's map on Linux, the device name on macOS.
     {
       record = "device:disk:info";
       expr = ''
@@ -52,7 +49,6 @@ let
         or label_replace(group by (instance, os, kind, device) (node_filesystem_size_bytes{job="node", os="macos"}), "disk", "$1", "device", "/dev/(disk[0-9]+)s.*")
       '';
     }
-    # How full each physical disk is: its fullest data filesystem.
     {
       record = "disk:used:ratio";
       expr = ''
@@ -88,7 +84,6 @@ let
     }
     {
       alert = "TunnelDown";
-      # No connection to Cloudflare, or no cloudflared to make one.
       expr = onlyAlwaysOn ''cloudflared_tunnel_ha_connections == 0 or up{job="cloudflared"} == 0'';
       for = "5m";
       labels.severity = "critical";
@@ -175,7 +170,6 @@ let
     }
     {
       alert = "FilesystemReadOnly";
-      # Every mount read-only, as after the kernel remounts on errors.
       expr = onlyAlwaysOn ''
         max by (instance, device) (
           node_filesystem_readonly{${disk}} == 1
@@ -327,7 +321,6 @@ let
     }
     {
       alert = "DriveDegrading";
-      # A steady count is fine; growth or a failed self-test alerts.
       expr = onlyAlwaysOn ''
         delta(smartctl_device_attribute{attribute_name=~"Reallocated_Sector_Ct|Current_Pending_Sector|Offline_Uncorrectable", attribute_value_type="raw"}[1d]) > 0
         or smartctl_device_smart_status == 0

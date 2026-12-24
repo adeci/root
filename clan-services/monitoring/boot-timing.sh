@@ -9,7 +9,6 @@ stopped=9d1aaa27d60140bd96365438aad20286
 seconds() { jq --null-input "($1) / 1000000"; }
 manager_timestamp() { systemctl show --property "$1" --value; }
 
-# Waits for every boot job, catch-up ones like a missed backup included.
 systemctl is-system-running --wait > /dev/null || true
 
 # µs. Firmware and loader count back from the kernel's start, the rest forward.
@@ -20,7 +19,7 @@ userspace=$(manager_timestamp UserspaceTimestampMonotonic)
 finished=$(manager_timestamp FinishTimestampMonotonic)
 ready=$(systemctl show multi-user.target --property ActiveEnterTimestampMonotonic --value)
 
-# Last shutdown, logind's announcement to the last journal entry; none after a crash or first boot.
+# None after a crash or first boot.
 shutdown_start=$(
   journalctl --boot=-1 --output=json "MESSAGE_ID=$shutdown_announced" 2> /dev/null \
     | jq --slurp 'map(.__REALTIME_TIMESTAMP | tonumber) | max // empty'

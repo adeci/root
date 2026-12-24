@@ -200,7 +200,6 @@ def upload_secrets(mac: Mac, machine: str) -> None:
         ui.would(f"run: clan vars upload {machine} --directory <temporary directory>")
         mac.change(unpack)
         return
-    # Prompted vars ask on the terminal.
     run(["clan", "vars", "generate", machine], interactive=True)
     with tempfile.TemporaryDirectory(prefix="mac-install-secrets-") as tmp:
         run(["clan", "vars", "upload", machine, "--directory", tmp])
@@ -263,7 +262,6 @@ def install(machine: str, address: str, *, dry_run: bool) -> None:
         filevault(mac)
         upload_secrets(mac, machine)
         first_switch(mac, copy_flake(mac), machine)
-        # Under --dry-run, the steps the switch would deploy.
         setup = declared_setup(machine) if dry_run else deployed_setup(mac)
         skipped = system_settings(mac, setup)
         ui.section("Left for you")

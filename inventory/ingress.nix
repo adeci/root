@@ -1,4 +1,3 @@
-# Public edges and the streams they forward.
 { tailnet, ... }:
 let
   inherit (tailnet) domain;

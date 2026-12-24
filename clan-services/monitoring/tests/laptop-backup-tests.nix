@@ -1,4 +1,3 @@
-# LaptopBackupStale over weeks of use; "laptop" is not always-on.
 let
   noAlert = alertname: time: {
     inherit alertname;
@@ -12,7 +11,6 @@ let
     exp_alerts = alerts;
   };
 
-  # LaptopBackupStale on "laptop", with how long it has been on since its newest snapshot.
   laptopStale = severity: on: {
     exp_labels = {
       instance = "laptop";
