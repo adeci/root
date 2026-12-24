@@ -91,9 +91,8 @@ in
       allowedPeers = [ conduit ];
       trustedProxies = [ conduit ];
       publicUrl = "https://${self.inventory.cloudflare.dns.kart.host}";
-      # What players download is the locked sugkart input's own release. Made by
-      # `nix run .#sugkart-publish`, anew for every update of that input.
-      distSignature = ./sugkart-release.sig;
+      # What the site tells Linux players to run: the sugkart input of this flake.
+      linuxFlake = "git+https://git.decio.us/adeci/sugkart";
       environmentFile = generators.sugkart-discord.files."records.env".path;
       ticketKeyFile = generators.sugkart-ticket-key.files.key.path;
       # The owners (SUGKART_RECORDS_OWNERS) are in the encrypted environment

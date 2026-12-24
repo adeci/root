@@ -96,7 +96,7 @@
 
     korokoro.url = "git+ssh://git@github.com/adeci/korokoro";
 
-    sugkart.url = "git+ssh://git@github.com/adeci/sugkart";
+    sugkart.url = "git+https://git.decio.us/adeci/sugkart";
   };
 
   outputs =

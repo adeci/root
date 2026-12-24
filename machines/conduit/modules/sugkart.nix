@@ -15,7 +15,10 @@ let
     pair_poll = "2r/s";
     # The browser's part of a login takes three requests.
     login = "10r/m";
-    site = "2r/s";
+    # An open page fetches itself again on news, up to once a second in a race.
+    site = "10r/s";
+    # Each page opens one of these when it comes into view.
+    events = "2r/s";
     # One page has a picture for every course on it.
     static = "50r/s";
     dist = "50r/s";
@@ -106,7 +109,17 @@ in
 
         "/" = limited {
           zone = "site";
+          burst = 40;
+        };
+        # Tells open pages that something changed; there is a sign of life every
+        # 20 seconds.
+        "= /events" = limited {
+          zone = "events";
           burst = 20;
+          extra = ''
+            proxy_buffering off;
+            proxy_read_timeout 1m;
+          '';
         };
         "/static/" = limited {
           zone = "static";
@@ -138,7 +151,7 @@ in
         # The page itself, which nginx would otherwise send to the folder above.
         "= /download" = limited {
           zone = "site";
-          burst = 20;
+          burst = 40;
         };
       };
     };

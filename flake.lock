@@ -1,5 +1,21 @@
 {
   "nodes": {
+    "addons": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798087292,
+        "narHash": "sha256-t35GCHmxt+zL0FWWF6Cntme3QhqXJ1gMr+id+f1lP1s=",
+        "ref": "refs/heads/main",
+        "rev": "433ba8353bc8b501e51fd1ed58583b4d7d15d71f",
+        "revCount": 1,
+        "type": "git",
+        "url": "https://git.decio.us/adeci/sugkart-addons"
+      },
+      "original": {
+        "type": "git",
+        "url": "https://git.decio.us/adeci/sugkart-addons"
+      }
+    },
     "bootvine": {
       "inputs": {
         "crane": "crane",
@@ -246,18 +262,18 @@
     "engine": {
       "flake": false,
       "locked": {
-        "lastModified": 1798079516,
-        "narHash": "sha256-JRCKFwnpHdWEPDAbqH/XU4eJ/GVpxQookULlC8tnZUU=",
+        "lastModified": 1798101466,
+        "narHash": "sha256-uGFAXJGtpZQ9kl9rFOIwmUzdvgPrBS9yG6dZKuQ8ZPk=",
         "ref": "sugkart",
-        "rev": "4d0e075328d3001b107778076c29528266bc8989",
-        "revCount": 15105,
+        "rev": "fa2bb76d03e72ab4764f99d181265629957f1c60",
+        "revCount": 15121,
         "type": "git",
-        "url": "ssh://git@github.com/adeci/sugkart-engine"
+        "url": "https://git.decio.us/adeci/sugkart-engine"
       },
       "original": {
         "ref": "sugkart",
         "type": "git",
-        "url": "ssh://git@github.com/adeci/sugkart-engine"
+        "url": "https://git.decio.us/adeci/sugkart-engine"
       }
     },
     "ferriscope": {
@@ -1043,23 +1059,24 @@
     },
     "sugkart": {
       "inputs": {
+        "addons": "addons",
         "engine": "engine",
         "flake-parts": "flake-parts_3",
         "nixpkgs": "nixpkgs_5",
         "treefmt-nix": "treefmt-nix_2"
       },
       "locked": {
-        "lastModified": 1798079522,
-        "narHash": "sha256-oBAvrZILm1GT2nxw7SyK/lkCBRm9beNz9XXrjfutQGE=",
+        "lastModified": 1798108051,
+        "narHash": "sha256-dUb1Gw+fcNx+w0Y7PaP7puiaMI+onSVTy/m+Nbdia0E=",
         "ref": "refs/heads/main",
-        "rev": "bbc117615df8a0570ef4055f78ceff26f6543496",
-        "revCount": 58,
+        "rev": "7e60725e39fe69aedc67d01df920705ee41af8e7",
+        "revCount": 79,
         "type": "git",
-        "url": "ssh://git@github.com/adeci/sugkart"
+        "url": "https://git.decio.us/adeci/sugkart"
       },
       "original": {
         "type": "git",
-        "url": "ssh://git@github.com/adeci/sugkart"
+        "url": "https://git.decio.us/adeci/sugkart"
       }
     },
     "systems": {
