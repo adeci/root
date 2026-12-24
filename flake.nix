@@ -97,11 +97,6 @@
     korokoro.url = "git+ssh://git@github.com/adeci/korokoro";
 
     sugkart.url = "git+ssh://git@github.com/adeci/sugkart";
-
-    underclass.url = "github:brittonr/underclass";
-    underclass.inputs.nixpkgs.follows = "nixpkgs";
-    underclass.inputs.systems.follows = "systems";
-    underclass.inputs.devenv.follows = "";
   };
 
   outputs =

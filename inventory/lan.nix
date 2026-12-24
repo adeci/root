@@ -63,10 +63,6 @@
         lan = "sequoia";
         tailnet = "sequoia";
       };
-      underclass = {
-        host = "underclass.decio.us";
-        tailnet = "sequoia";
-      };
     };
   };
 
