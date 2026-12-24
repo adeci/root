@@ -140,7 +140,7 @@ in
         "tcp:8443"
       ];
     }
-    # The public Minecraft streams conduit forwards to leviathan.
+    # The public Minecraft and SugKart streams conduit forwards to leviathan.
     {
       src = [ "conduit" ];
       dst = [ "leviathan" ];
@@ -149,6 +149,9 @@ in
         "tcp:25573"
         "udp:24457"
         "udp:24460"
+        "udp:5029"
+        # SugKart's records service, behind conduit's HTTPS.
+        "tcp:8480"
       ];
     }
     # Via janus's route to trusted: the split-DNS resolver,

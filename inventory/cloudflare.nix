@@ -1,7 +1,7 @@
 let
   conduitEdge = "conduit";
 
-  minecraftA = name: {
+  gameA = name: {
     host = "${name}.adeci.net";
     type = "A";
     edge = conduitEdge;
@@ -99,8 +99,12 @@ in
       healthPath = "/v1/health";
     };
 
-    mc_dj2 = minecraftA "dj2";
-    mc_gab = minecraftA "gab";
+    mc_dj2 = gameA "dj2";
+    mc_gab = gameA "gab";
+    # Also SugKart's records service, which conduit proxies over HTTPS.
+    kart = gameA "kart" // {
+      healthPath = "/healthz";
+    };
 
     srv_dj2 = minecraftSrv "dj2" "minecraft-dj2";
     srv_gab = minecraftSrv "gab" "minecraft-gab";

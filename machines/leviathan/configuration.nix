@@ -27,6 +27,7 @@
     ./modules/microvms
     ./modules/korokoro.nix
     ./modules/palworld
+    ./modules/sugkart.nix
     ./modules/v100-compute.nix
   ];
 

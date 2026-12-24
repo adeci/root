@@ -61,6 +61,14 @@ in
         listen = 24460;
         upstream = "leviathan.${domain}:24460";
       }
+
+      {
+        name = "sugkart-race";
+        description = "SugKart race lobby";
+        protocol = "udp";
+        listen = 5029;
+        upstream = "leviathan.${domain}:5029";
+      }
     ];
   };
 }

@@ -13,6 +13,7 @@
 
     ./modules/zipline
     ./modules/ntfy.nix
+    ./modules/sugkart.nix
   ];
 
   publicEdge.streams = self.inventory.ingress.streams.conduit;
