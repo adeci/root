@@ -134,33 +134,50 @@ let
   # Policy tests can't use autogroup:shared as src (tailscale/tailscale#4416).
   sharedUserGrants = lib.filter (grant: lib.elem "autogroup:shared" grant.src) tailscalePolicy.grants;
 
+  # What shared users may reach on sequoia: raidho's shared port on its IPv4 address,
+  # and the forge on the IPv6 one its name resolves to, where no other site listens.
+  sharedUserPorts = {
+    sequoia = [ "tcp:8443" ];
+    ${cloudflare.dns.git.content} = [
+      "tcp:443"
+      "tcp:2222"
+    ];
+  };
+
   sharedUserDestinations =
     map (
       grant:
       let
-        beyond = lib.subtractLists [
-          "leviathan"
-          "daedalus"
-          "modus"
-          "sequoia"
-          "tag:gaming"
-        ] grant.dst;
+        beyond = lib.subtractLists (
+          [
+            "leviathan"
+            "daedalus"
+            "modus"
+            "tag:gaming"
+          ]
+          ++ lib.attrNames sharedUserPorts
+        ) grant.dst;
       in
       {
         assertion = beyond == [ ];
         message = "inventory/tailscale-policy.nix grants: shared users may reach only leviathan, daedalus, modus, sequoia and tag:gaming, not ${toString beyond}";
       }
     ) sharedUserGrants
-    ++ map (
+    ++ lib.concatMap (
       grant:
-      let
-        beyond = lib.subtractLists [ "tcp:8443" ] grant.ip;
-      in
-      {
-        assertion = beyond == [ ];
-        message = "inventory/tailscale-policy.nix grants: shared users on sequoia may reach only tcp:8443, not ${toString beyond}";
-      }
-    ) (lib.filter (grant: lib.elem "sequoia" grant.dst) sharedUserGrants);
+      map (
+        target:
+        let
+          beyond = lib.subtractLists sharedUserPorts.${target} grant.ip;
+        in
+        {
+          assertion = beyond == [ ];
+          message = "inventory/tailscale-policy.nix grants: shared users may reach only ${
+            toString sharedUserPorts.${target}
+          } on ${target}, not ${toString beyond}";
+        }
+      ) (lib.intersectLists (lib.attrNames sharedUserPorts) grant.dst)
+    ) sharedUserGrants;
 in
 {
   assertions = lib.concatLists [

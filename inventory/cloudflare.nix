@@ -99,6 +99,15 @@ in
       healthPath = "/v1/health";
     };
 
+    # The forge: sequoia's Tailscale IPv6 address, which users it is shared with
+    # see too; they may see another IPv4 one.
+    git = {
+      host = "git.decio.us";
+      type = "AAAA";
+      content = "fd7a:115c:a1e0::2737:5355";
+      proxied = false;
+    };
+
     mc_dj2 = gameA "dj2";
     mc_gab = gameA "gab";
     # Also SugKart's records service, which conduit proxies over HTTPS.

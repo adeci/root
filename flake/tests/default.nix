@@ -14,6 +14,7 @@
       checks.janus-deploy-guard-test = callPackage ../../machines/janus/tests/deploy-guard.nix { };
       checks.janus-router-test = callPackage ../../machines/janus/tests/router.nix { };
       checks.praxis-home-restore-test = callPackage ../../machines/praxis/tests/home-restore.nix { };
+      checks.sequoia-forgejo-test = callPackage ../../machines/sequoia/tests/forgejo.nix { };
       checks.sequoia-paperless-test = callPackage ../../machines/sequoia/tests/paperless.nix { };
       checks.sequoia-vaultwarden-restore-test =
         callPackage ../../machines/sequoia/tests/vaultwarden-restore.nix

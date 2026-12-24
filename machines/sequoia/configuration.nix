@@ -15,6 +15,7 @@
     ./modules/tailscale-exit-node.nix
     ./modules/matrix-synapse
     ./modules/vaultwarden
+    ./modules/forgejo.nix
     ./modules/atlas.nix
     ./modules/ntfy.nix
     ./modules/paperless

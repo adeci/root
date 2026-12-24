@@ -23,6 +23,7 @@
     auto-pressure-gc
 
     inputs.potluck.nixosModules.default
+    ./modules/forge-login.nix
     ./modules/llama-cpp.nix
     ./modules/microvms
     ./modules/korokoro.nix

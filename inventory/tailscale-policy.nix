@@ -1,5 +1,6 @@
 {
   clanInstances,
+  cloudflare,
   lan,
   machines,
   tailnet,
@@ -8,6 +9,9 @@
 let
   # Personal tailnet login.
   owner = "alex.decious@gmail.com";
+
+  # Where the forge's name resolves: sequoia's IPv6 address, which the sequoia host alias leaves out.
+  forge = cloudflare.dns.git.content;
 
   nixosMachines = builtins.filter (name: machines.${name}.class == "nixos") (
     builtins.attrNames tailnet.addresses
@@ -222,6 +226,25 @@ in
       dst = [ "sequoia" ];
       ip = [ "tcp:8443" ];
     }
+    # The forge, the only site on this address, and its SSH server; also for users sequoia is shared with.
+    {
+      src = [
+        "autogroup:member"
+        "autogroup:shared"
+      ];
+      dst = [ forge ];
+      ip = [
+        "tcp:443"
+        "tcp:2222"
+      ];
+    }
+    # CI fetches flake inputs from the forge: public ones as anyone, private ones as its nixbot account.
+    # A tag, since a host alias is the machine's IPv4 address and the forge is reached over IPv6.
+    {
+      src = [ "tag:ci" ];
+      dst = [ forge ];
+      ip = [ "tcp:443" ];
+    }
     # Agent machines (e.g. Grok Bot): only mandate's agent port on lachesis.
     {
       src = [ "tag:agent" ];
@@ -262,6 +285,7 @@ in
     "tag:adeci-installer" = [ "autogroup:admin" ];
     "tag:work" = [ "autogroup:admin" ];
     "tag:agent" = [ "autogroup:admin" ];
+    "tag:ci" = [ "autogroup:admin" ];
     "tag:tenant" = [ "autogroup:admin" ];
     "tag:gaming" = [ "autogroup:admin" ];
     "tag:server" = [ "autogroup:admin" ];
@@ -277,6 +301,8 @@ in
         "lachesis:443"
         "lachesis:8443"
         "sequoia:22"
+        "[${forge}]:443"
+        "[${forge}]:2222"
         "praxis:22"
         "leviathan:5000"
         "sequoia:80"
@@ -416,6 +442,7 @@ in
       deny = [
         "lachesis:443"
         "sequoia:8443"
+        "[${forge}]:443"
         "${lan.hosts.leviathan-idrac.ip}:443"
         "1.1.1.1:443"
       ];
@@ -431,6 +458,15 @@ in
         "sequoia:8443"
         "${lan.hosts.sequoia.ip}:443"
         "${lan.hosts.leviathan-idrac.ip}:443"
+      ];
+    }
+    {
+      src = "tag:ci";
+      accept = [ "[${forge}]:443" ];
+      deny = [
+        "[${forge}]:2222"
+        "sequoia:443"
+        "sequoia:22"
       ];
     }
     {

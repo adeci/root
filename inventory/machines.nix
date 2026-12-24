@@ -3,6 +3,8 @@
   tailnet = {
     domain = "cymric-daggertooth.ts.net";
     deviceTags = {
+      # Runs nixbot, whose evaluations fetch flake inputs from the forge.
+      leviathan = [ "tag:ci" ];
       delphi = [ "tag:work" ];
       malum = [ "tag:work" ];
     };
