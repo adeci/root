@@ -262,11 +262,11 @@
     "engine": {
       "flake": false,
       "locked": {
-        "lastModified": 1798572371,
-        "narHash": "sha256-mAXsN6yaGTtiZv9+mAF6nvNaNEHDAyJBV+eHogD/Aok=",
+        "lastModified": 1798611372,
+        "narHash": "sha256-Wh17MZSGfj4ijOQ6FekgFkDm/K/VbL8YDkuOa5SAn8s=",
         "ref": "sugkart",
-        "rev": "f6f686227d29f37180d546ecf719594e01a929fb",
-        "revCount": 15144,
+        "rev": "974af4bd76836b7157936cc9a3243c3ccc3ee190",
+        "revCount": 15145,
         "type": "git",
         "url": "https://git.decio.us/adeci/sugkart-engine"
       },
@@ -1066,11 +1066,11 @@
         "treefmt-nix": "treefmt-nix_2"
       },
       "locked": {
-        "lastModified": 1798602631,
-        "narHash": "sha256-Pxj6kWv/7guwQdVfDSFW2GY8Y0wX3pbCpF9FIlm03eU=",
+        "lastModified": 1798612508,
+        "narHash": "sha256-VX/yZntsiiI8TatH4rTAOv1+IK57koV0IKagkz1LiF4=",
         "ref": "refs/heads/main",
-        "rev": "85d03d0deb886cd9b930237fe184d912fac96efe",
-        "revCount": 94,
+        "rev": "821573bf288b2a9850b14174df12b67e6084b76a",
+        "revCount": 95,
         "type": "git",
         "url": "https://git.decio.us/adeci/sugkart"
       },
